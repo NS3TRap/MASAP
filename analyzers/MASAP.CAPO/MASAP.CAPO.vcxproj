@@ -24,6 +24,14 @@
   <ItemGroup>
     <ClInclude Include="include\masap\capo\CAPO.hpp" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\core\MASAP.Interfaces\MASAP.Interfaces.vcxproj">
+      <Project>{22a97265-486a-4276-aef8-7f28ec507456}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\..\core\MASAP.Schemes\MASAP.Schemes.vcxproj">
+      <Project>{111ab680-281e-4d95-9a0d-caebfe765fea}</Project>
+    </ProjectReference>
+  </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
@@ -118,6 +126,7 @@
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>$(SolutionDir)core/MASAP.Schemes/include;$(SolutionDir)core/MASAP.Interfaces/include;$(ProjectDir)include</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
     </ClCompile>
     <Link>
       <SubSystem>

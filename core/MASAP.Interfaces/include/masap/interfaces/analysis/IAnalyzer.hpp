@@ -1,5 +1,9 @@
 #pragma once
 #include <string>
+#include <vector>
+#include <masap/interfaces/mlmodel/MLModel.hpp>
+
+using namespace masap::interfaces::mlmodel;
 
 namespace masap::interfaces::analysis
 {
@@ -8,6 +12,6 @@ namespace masap::interfaces::analysis
     {
     public:
         virtual ~IAnalyzer() = default;
-		virtual _STD string Analyze(const TData& data) = 0;
+		virtual _STD string Analyze(const TData& data, const _STD vector<Sample>&) = 0;
     };
 }

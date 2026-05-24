@@ -4,20 +4,32 @@
 
 namespace masap::interfaces::cstructure
 {
-	template<typename ValueType>
-	class IIterator : public _STD iterator<_STD input_iterator_tag, ValueType>
+	template<class _Structure, class _Node, class _VType, class _TPointer>
+	class IIterator
 	{
 	public:
-		virtual ~IIterator() = default;
+        using iterator_category = _STD bidirectional_iterator_tag;
 
-		virtual ValueType& operator*() = 0;
-		virtual const ValueType& operator*() const = 0;
+        using ptr = _Node;
+        using value_type = _VType;
+        using difference_type = typename _STD ptrdiff_t;
+        using pointer = _TPointer;
+        using reference = const value_type&;
 
-		virtual bool operator!=(IIterator const& other) const = 0;
-		virtual bool operator==(IIterator const& other) const = 0;
+        IIterator() noexcept : current() {}
+        IIterator(ptr nodeptr) noexcept : current(nodeptr) {}
+        virtual ~IIterator() = default;
 
-		virtual IIterator& operator++() = 0;
-	private:
-		ValueType* p;
+        virtual reference operator*() const = 0;
+        virtual pointer operator->() const = 0;
+
+        virtual IIterator& operator++() = 0;
+        virtual IIterator operator++(int) = 0;
+
+        virtual IIterator& operator--() = 0;
+        virtual IIterator operator--(int) = 0;
+
+        virtual bool operator==(const IIterator& other) const = 0;
+        virtual bool operator!=(const IIterator& other) const = 0;
 	};
 }

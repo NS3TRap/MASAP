@@ -1,0 +1,28 @@
+[
+  {
+    "Name": "Тесты",
+    "Projects": [
+      {
+        "Path": "tests\\RandomForestTests\\RandomForestTests.vcxproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "tests\\DecisionTreeTests\\DecisionTreeTests.vcxproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "tests\\LinkedTreeTests\\LinkedTreeTests.vcxproj",
+        "Action": "Start"
+      }
+    ]
+  },
+  {
+    "Name": "Консоль",
+    "Projects": [
+      {
+        "Path": "app\\MASAP.Console\\MASAP.Console.vcxproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

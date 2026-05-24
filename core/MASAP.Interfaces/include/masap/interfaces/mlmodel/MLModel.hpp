@@ -1,0 +1,28 @@
+#pragma once
+#include <masap/interfaces/cstructure/CStructure.hpp>
+#include <vector>
+
+using namespace masap::interfaces::cstructure;
+
+namespace masap::interfaces::mlmodel
+{
+	struct Sample
+	{
+		_STD vector<double> features; // Vector of signs
+		int label;					  // Class label
+
+		Sample(const _STD vector<double>& f, int l)
+			: features(f), label(l) {
+		}
+		Sample() : label(0) {}
+	};
+
+	class MLModel
+	{
+	public:
+		virtual ~MLModel() = default;
+		virtual void fit(const _STD vector<Sample>& train, const _STD vector<Sample>& test) = 0;
+		virtual _STD vector<int> predict(const _STD vector<Sample>& data) = 0;
+		virtual const CStructure& getStructure() const = 0;
+	};
+}

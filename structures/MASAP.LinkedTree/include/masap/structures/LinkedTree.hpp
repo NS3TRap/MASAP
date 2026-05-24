@@ -237,7 +237,7 @@ namespace masap::structures::linkedtree
         }
 
         /** @brief Получение глубины дерева. */
-        size_t depth() {
+        size_t depth() const {
             return _depth;
         }
 
@@ -245,11 +245,11 @@ namespace masap::structures::linkedtree
             return iterator(_root);
         }
 
-        const_iterator croot() {
+        const_iterator croot() const {
             return const_iterator(_root);
         }
 
-        bool empty() {
+        bool empty() const {
             return _root == nullptr ? true : false;
         }
 
@@ -323,11 +323,9 @@ namespace masap::structures::linkedtree
             _Nodeptr newNode = new _Node<_Ty>(data, parent.current);
             size_t newDepth;
             if (direction == InsertDirection::LEFT) {
-                if (parent.current->getLeft()) delete parent.current->getLeft();
                 parent.current->setLeft(newNode);
             }
             else {
-                if (parent.current->getRight()) delete parent.current->getRight();
                 parent.current->setRight(newNode);
             }
             newDepth = parent.current->getDepth() + 1;

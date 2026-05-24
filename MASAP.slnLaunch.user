@@ -3,6 +3,10 @@
     "Name": "Тесты",
     "Projects": [
       {
+        "Path": "tests\\LinkedTreeSerializerTests\\LinkedTreeSerializerTests.vcxproj",
+        "Action": "Start"
+      },
+      {
         "Path": "tests\\RandomForestTests\\RandomForestTests.vcxproj",
         "Action": "Start"
       },

@@ -17,12 +17,13 @@ namespace masap::interfaces::mlmodel
 		Sample() : label(0) {}
 	};
 
+	template<typename _Ty>
 	class MLModel
 	{
 	public:
 		virtual ~MLModel() = default;
 		virtual void fit(const _STD vector<Sample>& train, const _STD vector<Sample>& test) = 0;
 		virtual _STD vector<int> predict(const _STD vector<Sample>& data) = 0;
-		virtual const CStructure& getStructure() const = 0;
+		virtual const _Ty& getStructure() const = 0;
 	};
 }

@@ -6,5 +6,6 @@ namespace masap::interfaces::cstructure
 	{
 	public:
 		virtual ~CStructure() = default;
+		bool empty() const;
 	};
 }

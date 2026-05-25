@@ -1,5 +1,7 @@
 #include <masap/randomforest/RandomForest.hpp>
 #include <map>
+#include <queue>
+#include <unordered_map>
 
 namespace masap::mlmodel::randomforest
 {
@@ -21,26 +23,21 @@ namespace masap::mlmodel::randomforest
 		ensureForestInitialized();
 	}
 
-	RandomForest::RandomForest(const CStructure& structure) :
+	RandomForest::RandomForest(const _STD vector<_STD reference_wrapper<const CStructure>>& structure) :
 		treesCount(0),
 		splitCriterion("gini"),
 		maxDepth(10),
 		minSplit(2)
 	{
-		// ¬ текущей реализации считаем, что переданна€ структура описывает одно дерево.
-		// DecisionTree имеет конструктор, принимающий CStructure& (не const),
-		// поэтому аккуратно убираем const (копирование структуры при необходимости можно добавить).
-		try
+		// Build forest from provided structures (each should be a LinkedTree)
+		forest.clear();
+		forest.reserve(structure.size());
+		for (const auto& s : structure)
 		{
-			auto tree = _STD make_unique<DecisionTree>(const_cast<CStructure&>(structure));
-			forest.push_back(_STD move(tree));
-			treesCount = forest.size();
+			// DecisionTree has a constructor from CStructure
+			forest.push_back(_STD make_unique<DecisionTree>(s));
 		}
-		catch (...)
-		{
-			forest.clear();
-			treesCount = 0;
-		}
+		treesCount = forest.size();
 	}
 
 	RandomForest::~RandomForest() = default;
@@ -118,13 +115,15 @@ namespace masap::mlmodel::randomforest
 		return result;
 	}
 
-	const CStructure& RandomForest::getStructure() const
+	const _STD vector<_STD reference_wrapper<const CStructure>>& RandomForest::getStructure() const
 	{
-		if (!forest.empty() && forest.front())
+		cached.clear();
+
+		for (const auto& treePtr : forest)
 		{
-			return forest.front()->getStructure();
+			cached.push_back(treePtr->getStructure());
 		}
-		static CStructure emptyStructure;
-		return emptyStructure;
+
+		return cached;
 	}
 }

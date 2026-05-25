@@ -129,14 +129,18 @@ protected:
     }
 };
 
-TEST_F(RandomForestTests, DefaultConstructorPredictEmpty) {
-	RandomForest rf;
-	_STD vector<Sample> data;
-	auto preds = rf.predict(data);
-	EXPECT_TRUE(preds.empty());
-	// getStructure не должен приводить к падению
-	const CStructure& s = rf.getStructure();
-	(void)s;
+TEST_F(RandomForestTests, ConstructFromStructure)
+{
+    _STD vector<_STD reference_wrapper<const CStructure>> forestStructure;
+    RandomForest rf(forestStructure);
+
+    _STD vector<Sample> data;
+    auto preds = rf.predict(data);
+    EXPECT_TRUE(preds.empty());
+
+    const _STD vector<_STD reference_wrapper<const CStructure>>& restoredStructure =rf.getStructure();
+
+    EXPECT_TRUE(restoredStructure.empty());
 }
 
 TEST_F(RandomForestTests, FitAndPredictSimple) {
@@ -163,15 +167,14 @@ TEST_F(RandomForestTests, FitAndPredictSimple) {
 	}
 }
 
-TEST_F(RandomForestTests, ConstructFromStructure) {
-	// Если структура пуста, конструктор не должен падать
-	CStructure s;
-	RandomForest rf(s);
-	_STD vector<Sample> data;
-	auto preds = rf.predict(data);
-	EXPECT_TRUE(preds.empty());
-	const CStructure& got = rf.getStructure();
-	(void)got;
+TEST_F(RandomForestTests, DefaultConstructorPredictEmpty)
+{
+    RandomForest rf;
+    _STD vector<Sample> data;
+    auto preds = rf.predict(data);
+    EXPECT_TRUE(preds.empty());
+    const _STD vector<_STD reference_wrapper<const CStructure>>& structure = rf.getStructure();
+    EXPECT_TRUE(structure.empty());
 }
 
 TEST_F(RandomForestTests, TrainPredictIris) {

@@ -38,12 +38,12 @@ namespace masap::mlmodel::decisiontree
 		};
 	};
 
-	class DecisionTree : public MLModel
+	class DecisionTree : public MLModel<CStructure>
 	{
 	public:
 		DecisionTree();
 		DecisionTree(_STD string splitCriterion, size_t depth = 10, size_t minSplit = 2);
-		DecisionTree(CStructure& tree);
+		DecisionTree(const CStructure& tree);
 		virtual ~DecisionTree();
 
 		void fit(const _STD vector<Sample>& train, const _STD vector<Sample>& test) override;

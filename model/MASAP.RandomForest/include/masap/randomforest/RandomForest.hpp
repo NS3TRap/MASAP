@@ -9,10 +9,11 @@
 
 using namespace masap::interfaces::cstructure;
 using namespace masap::mlmodel::decisiontree;
+using namespace masap::structures::linkedtree;
 
 namespace masap::mlmodel::randomforest
 {
-	class RandomForest : public MLModel
+	class RandomForest : public MLModel<_STD vector<_STD reference_wrapper<const CStructure>>>
 	{
 	public:
 		RandomForest();
@@ -24,7 +25,7 @@ namespace masap::mlmodel::randomforest
 			size_t minSplit
 		);
 
-		RandomForest(const CStructure& structure);
+		RandomForest(const _STD vector<_STD reference_wrapper<const CStructure>>& structure);
 
 		~RandomForest() override;
 
@@ -37,7 +38,7 @@ namespace masap::mlmodel::randomforest
 			const _STD vector<Sample>& data
 		) override;
 
-		const CStructure& getStructure() const override;
+		const _STD vector<_STD reference_wrapper<const CStructure>>& getStructure() const override;
 
 	private:
 		void ensureForestInitialized();
@@ -48,6 +49,8 @@ namespace masap::mlmodel::randomforest
 		size_t maxDepth;
 		size_t minSplit;
 
-		_STD vector<_STD unique_ptr<decisiontree::DecisionTree>> forest;
+		_STD vector<_STD unique_ptr<DecisionTree>> forest;
+		mutable _STD vector<_STD reference_wrapper<const CStructure>> cached;
+		mutable bool dirty = true;
 	};
 }

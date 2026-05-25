@@ -59,7 +59,7 @@ namespace masap::mlmodel::decisiontree
 		}
 	}
 
-	DecisionTree::DecisionTree(CStructure& tree)
+	DecisionTree::DecisionTree(const CStructure& tree)
 	{
 		this->tree = _STD make_unique<LinkedTree<_DTNodeData>>(
 			DT_UTILS_TREE_COMPARATOR

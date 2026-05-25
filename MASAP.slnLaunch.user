@@ -3,6 +3,10 @@
     "Name": "Тесты",
     "Projects": [
       {
+        "Path": "tests\\CAPO-ForestTests\\CAPO-ForestTests.vcxproj",
+        "Action": "Start"
+      },
+      {
         "Path": "tests\\CAPOTests\\CAPOTests.vcxproj",
         "Action": "Start"
       },
@@ -11,7 +15,7 @@
         "Action": "Start"
       },
       {
-        "Path": "tests\\RandomForestTests\\RandomForestTests.vcxproj",
+        "Path": "tests\\LinkedTreeTests\\LinkedTreeTests.vcxproj",
         "Action": "Start"
       },
       {
@@ -19,7 +23,7 @@
         "Action": "Start"
       },
       {
-        "Path": "tests\\LinkedTreeTests\\LinkedTreeTests.vcxproj",
+        "Path": "tests\\RandomForestTests\\RandomForestTests.vcxproj",
         "Action": "Start"
       }
     ]

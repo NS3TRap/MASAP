@@ -3,9 +3,12 @@
 #include <masap/schemes/NodeMetaData.h>
 
 #include <queue>
+#include <unordered_set>
 #include <unordered_map>
 #include <cmath>
 #include <limits>
+#include <future>
+#include <sstream>
 
 using namespace masap::interfaces::analysis;
 using namespace masap::schemes;
@@ -17,6 +20,12 @@ namespace masap::analyzers::capo
         NodeMetaData node;
         double cost;
         bool passed;
+    };
+
+    struct InferenceResult
+    {
+        size_t leafId;
+        _STD vector<size_t> path;
     };
 
     struct PathInfo
@@ -37,6 +46,7 @@ namespace masap::analyzers::capo
         _STD unordered_map<size_t, NodeMetaData> BuildNodeMap(const LayeredTree& tree);
         _STD vector<NodeMetaData> BuildPathToLeaf(const _STD unordered_map<size_t, NodeMetaData>& nodes, size_t leafId);
         double CalculateCost(const Sample& sample, const NodeMetaData& node);
+        InferenceResult Infer(const vecNodeMetaData& tree, const Sample& sample);
 	public:
 		CAPO() = default;
 		~CAPO() = default;

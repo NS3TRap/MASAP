@@ -143,7 +143,6 @@
     <ClInclude Include="include\masap\interfaces\analysis\IAnalyzer.hpp" />
     <ClInclude Include="include\masap\interfaces\cstructure\CStructure.hpp" />
     <ClInclude Include="include\masap\interfaces\cstructure\IIterator.hpp" />
-    <ClInclude Include="include\masap\interfaces\logging\ILogger.hpp" />
     <ClInclude Include="include\masap\interfaces\mlmodel\MLModel.hpp" />
     <ClInclude Include="include\masap\interfaces\repositories\IDBRepository.hpp" />
     <ClInclude Include="include\masap\interfaces\serialization\ISerializer.hpp" />

@@ -3,6 +3,10 @@
     "Name": "Тесты",
     "Projects": [
       {
+        "Path": "tests\\LoggerTests\\LoggerTests.vcxproj",
+        "Action": "Start"
+      },
+      {
         "Path": "tests\\CAPO-ForestTests\\CAPO-ForestTests.vcxproj",
         "Action": "Start"
       },

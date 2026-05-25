@@ -35,9 +35,6 @@
     <ClInclude Include="include\masap\interfaces\repositories\IDBRepository.hpp">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>
-    <ClInclude Include="include\masap\interfaces\logging\ILogger.hpp">
-      <Filter>Файлы заголовков</Filter>
-    </ClInclude>
     <ClInclude Include="include\masap\interfaces\mlmodel\MLModel.hpp">
       <Filter>Файлы заголовков</Filter>
     </ClInclude>

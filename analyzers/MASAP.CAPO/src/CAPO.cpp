@@ -142,10 +142,6 @@ namespace masap::analyzers::capo
                 if (node.isLeaf)
                     continue;
 
-                // Allow modifying nodes that are currently on the active path.
-                // Previously these nodes were skipped which prevented simple cases
-                // (e.g. root split) from producing any valid modification steps.
-
                 double cost = CalculateCost(sample, node);
 
                 bool alreadyUsed =

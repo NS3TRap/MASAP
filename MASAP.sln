@@ -3,8 +3,6 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.14.36518.9
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MASAP", "MASAP\MASAP.vcxproj", "{0EDC1938-4D07-4B71-BB74-AB35B75908B2}"
-EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "app", "app", "{36D591C7-65C7-A0D1-1CBC-10CDE441BDC8}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "core", "core", "{8C38939A-CB62-4866-BF1B-5DB443DBB358}"
@@ -70,6 +68,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Элементы решен
 		Config.conf = Config.conf
 	EndProjectSection
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MASAP.MSSQLRepository", "repositories\MASAP.MSSQLRepository\MASAP.MSSQLRepository.vcxproj", "{F52CDEDA-7F14-4BA9-8F25-8E5AE8EE2CC7}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "MSSQLRepositoryTests", "tests\MSSQLRepositoryTests\MSSQLRepositoryTests.vcxproj", "{DECCC30C-0E5A-4F73-AEBA-8B01D57CE3A0}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -78,14 +80,6 @@ Global
 		Release|x86 = Release|x86
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{0EDC1938-4D07-4B71-BB74-AB35B75908B2}.Debug|x64.ActiveCfg = Debug|x64
-		{0EDC1938-4D07-4B71-BB74-AB35B75908B2}.Debug|x64.Build.0 = Debug|x64
-		{0EDC1938-4D07-4B71-BB74-AB35B75908B2}.Debug|x86.ActiveCfg = Debug|Win32
-		{0EDC1938-4D07-4B71-BB74-AB35B75908B2}.Debug|x86.Build.0 = Debug|Win32
-		{0EDC1938-4D07-4B71-BB74-AB35B75908B2}.Release|x64.ActiveCfg = Release|x64
-		{0EDC1938-4D07-4B71-BB74-AB35B75908B2}.Release|x64.Build.0 = Release|x64
-		{0EDC1938-4D07-4B71-BB74-AB35B75908B2}.Release|x86.ActiveCfg = Release|Win32
-		{0EDC1938-4D07-4B71-BB74-AB35B75908B2}.Release|x86.Build.0 = Release|Win32
 		{22A97265-486A-4276-AEF8-7F28EC507456}.Debug|x64.ActiveCfg = Debug|x64
 		{22A97265-486A-4276-AEF8-7F28EC507456}.Debug|x64.Build.0 = Debug|x64
 		{22A97265-486A-4276-AEF8-7F28EC507456}.Debug|x86.ActiveCfg = Debug|Win32
@@ -246,6 +240,22 @@ Global
 		{272A98E3-8287-46D7-8187-E270CEC8DEDD}.Release|x64.Build.0 = Release|x64
 		{272A98E3-8287-46D7-8187-E270CEC8DEDD}.Release|x86.ActiveCfg = Release|Win32
 		{272A98E3-8287-46D7-8187-E270CEC8DEDD}.Release|x86.Build.0 = Release|Win32
+		{F52CDEDA-7F14-4BA9-8F25-8E5AE8EE2CC7}.Debug|x64.ActiveCfg = Debug|x64
+		{F52CDEDA-7F14-4BA9-8F25-8E5AE8EE2CC7}.Debug|x64.Build.0 = Debug|x64
+		{F52CDEDA-7F14-4BA9-8F25-8E5AE8EE2CC7}.Debug|x86.ActiveCfg = Debug|Win32
+		{F52CDEDA-7F14-4BA9-8F25-8E5AE8EE2CC7}.Debug|x86.Build.0 = Debug|Win32
+		{F52CDEDA-7F14-4BA9-8F25-8E5AE8EE2CC7}.Release|x64.ActiveCfg = Release|x64
+		{F52CDEDA-7F14-4BA9-8F25-8E5AE8EE2CC7}.Release|x64.Build.0 = Release|x64
+		{F52CDEDA-7F14-4BA9-8F25-8E5AE8EE2CC7}.Release|x86.ActiveCfg = Release|Win32
+		{F52CDEDA-7F14-4BA9-8F25-8E5AE8EE2CC7}.Release|x86.Build.0 = Release|Win32
+		{DECCC30C-0E5A-4F73-AEBA-8B01D57CE3A0}.Debug|x64.ActiveCfg = Debug|x64
+		{DECCC30C-0E5A-4F73-AEBA-8B01D57CE3A0}.Debug|x64.Build.0 = Debug|x64
+		{DECCC30C-0E5A-4F73-AEBA-8B01D57CE3A0}.Debug|x86.ActiveCfg = Debug|Win32
+		{DECCC30C-0E5A-4F73-AEBA-8B01D57CE3A0}.Debug|x86.Build.0 = Debug|Win32
+		{DECCC30C-0E5A-4F73-AEBA-8B01D57CE3A0}.Release|x64.ActiveCfg = Release|x64
+		{DECCC30C-0E5A-4F73-AEBA-8B01D57CE3A0}.Release|x64.Build.0 = Release|x64
+		{DECCC30C-0E5A-4F73-AEBA-8B01D57CE3A0}.Release|x86.ActiveCfg = Release|Win32
+		{DECCC30C-0E5A-4F73-AEBA-8B01D57CE3A0}.Release|x86.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -271,6 +281,8 @@ Global
 		{F6CB6F3E-2091-4E6D-8E4A-018C9E6764CD} = {35C01C62-C2D3-414C-AB26-3A0E95BF6792}
 		{88C2D9CC-FBE7-4D16-BF4B-CFE5414D6BF0} = {35C01C62-C2D3-414C-AB26-3A0E95BF6792}
 		{272A98E3-8287-46D7-8187-E270CEC8DEDD} = {8C38939A-CB62-4866-BF1B-5DB443DBB358}
+		{F52CDEDA-7F14-4BA9-8F25-8E5AE8EE2CC7} = {35F2684C-8622-4DC2-9B9E-B5D3083E07B4}
+		{DECCC30C-0E5A-4F73-AEBA-8B01D57CE3A0} = {35C01C62-C2D3-414C-AB26-3A0E95BF6792}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {5B195BB4-5F6A-47DD-802C-8CE6B4189009}

@@ -13,7 +13,7 @@ namespace masap::api::apiserver
 	{
 	public:
 		APIServer(Config& cfg);
-		~APIServer();
+		~APIServer() = default;
 		void run();
 	private:
 		Config& config;

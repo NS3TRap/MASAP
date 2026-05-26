@@ -111,7 +111,7 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <LanguageStandard>stdcpp17</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)core\MASAP.Core\include;$(ProjectDir)include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>
@@ -146,6 +146,11 @@
     <ClInclude Include="include\masap\interfaces\mlmodel\MLModel.hpp" />
     <ClInclude Include="include\masap\interfaces\repositories\IDBRepository.hpp" />
     <ClInclude Include="include\masap\interfaces\serialization\ISerializer.hpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MASAP.Core\MASAP.Core.vcxproj">
+      <Project>{04e58750-2817-48e5-a824-209233181537}</Project>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

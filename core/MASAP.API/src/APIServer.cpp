@@ -7,11 +7,6 @@ namespace masap::api::apiserver {
     {
     }
 
-	APIServer::~APIServer()
-	{
-
-	}
-
     void APIServer::run()
     {
         crow::SimpleApp app;

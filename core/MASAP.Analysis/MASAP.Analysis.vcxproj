@@ -18,6 +18,47 @@
       <Platform>x64</Platform>
     </ProjectConfiguration>
   </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\AnalysisService.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="include\masap\analysis\AnalysisService.hpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\analyzers\MASAP.CAPO-Forest\MASAP.CAPO-Forest.vcxproj">
+      <Project>{efcd77af-1af3-4624-baa4-44582b83ceca}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\..\analyzers\MASAP.CAPO\MASAP.CAPO.vcxproj">
+      <Project>{5fe93b65-fade-4309-a5b2-d010d1b062ed}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\..\model\MASAP.DecisionTree\MASAP.DecisionTree.vcxproj">
+      <Project>{4dba4c52-1d53-4c77-8172-89b0d593ff51}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\..\model\MASAP.RandomForest\MASAP.RandomForest.vcxproj">
+      <Project>{f22b6f68-627a-4d79-b544-f41e1edcf5fe}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\..\serialization\MASAP.LinkedTreeSerializer\MASAP.LinkedTreeSerializer.vcxproj">
+      <Project>{737ccef3-f24b-4a48-a69d-77fa578ad472}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\..\structures\MASAP.LinkedTree\MASAP.LinkedTree.vcxproj">
+      <Project>{e70dab97-cad6-4a65-b4b3-a3a7315175df}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\..\tests\CAPO-ForestTests\CAPO-ForestTests.vcxproj">
+      <Project>{f6cb6f3e-2091-4e6d-8e4a-018c9e6764cd}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\MASAP.Core\MASAP.Core.vcxproj">
+      <Project>{04e58750-2817-48e5-a824-209233181537}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\MASAP.Interfaces\MASAP.Interfaces.vcxproj">
+      <Project>{22a97265-486a-4276-aef8-7f28ec507456}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\MASAP.Logging\MASAP.Logging.vcxproj">
+      <Project>{4fedddcd-dd0e-437e-840a-ede0e4028acc}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\MASAP.Schemes\MASAP.Schemes.vcxproj">
+      <Project>{111ab680-281e-4d95-9a0d-caebfe765fea}</Project>
+    </ProjectReference>
+  </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
@@ -110,7 +151,7 @@
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>$(ProjectDir)include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)core/MASAP.Core/include;$(SolutionDir)analyzers/MASAP.CAPO/include;$(SolutionDir)analyzers/MASAP.CAPO-Forest/include;$(SolutionDir)model/MASAP.RandomForest/include;$(SolutionDir)model/MASAP.DecisionTree/include;$(SolutionDir)core/MASAP.Logging/include;$(SolutionDir)core/MASAP.Schemes/include;$(SolutionDir)core/MASAP.Interfaces/include;$(SolutionDir)structures/MASAP.LinkedTree/include;$(ProjectDir)include;$(SolutionDir)serialization/MASAP.LinkedTreeSerializer/include</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
@@ -136,9 +177,6 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
   </ItemDefinitionGroup>
-  <ItemGroup>
-    <ClCompile Include="MASAP.Analysis.cpp" />
-  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

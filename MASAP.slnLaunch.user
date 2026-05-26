@@ -3,7 +3,7 @@
     "Name": "Тесты",
     "Projects": [
       {
-        "Path": "app\\MASAP.Console\\MASAP.Console.vcxproj",
+        "Path": "tests\\MSSQLRepositoryTests\\MSSQLRepositoryTests.vcxproj",
         "Action": "Start"
       }
     ]

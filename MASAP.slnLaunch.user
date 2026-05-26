@@ -3,31 +3,7 @@
     "Name": "Тесты",
     "Projects": [
       {
-        "Path": "tests\\LoggerTests\\LoggerTests.vcxproj",
-        "Action": "Start"
-      },
-      {
-        "Path": "tests\\CAPO-ForestTests\\CAPO-ForestTests.vcxproj",
-        "Action": "Start"
-      },
-      {
-        "Path": "tests\\CAPOTests\\CAPOTests.vcxproj",
-        "Action": "Start"
-      },
-      {
-        "Path": "tests\\LinkedTreeSerializerTests\\LinkedTreeSerializerTests.vcxproj",
-        "Action": "Start"
-      },
-      {
-        "Path": "tests\\LinkedTreeTests\\LinkedTreeTests.vcxproj",
-        "Action": "Start"
-      },
-      {
-        "Path": "tests\\DecisionTreeTests\\DecisionTreeTests.vcxproj",
-        "Action": "Start"
-      },
-      {
-        "Path": "tests\\RandomForestTests\\RandomForestTests.vcxproj",
+        "Path": "app\\MASAP.Console\\MASAP.Console.vcxproj",
         "Action": "Start"
       }
     ]

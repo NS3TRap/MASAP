@@ -25,15 +25,15 @@ namespace masap::logging::logger
     class Logger
     {
     private:
-        std::filesystem::path logDirectory;
-        std::ofstream logFile;
-        std::string currentDate;
+        _STD filesystem::path logDirectory;
+        _STD ofstream logFile;
+        _STD string currentDate;
         size_t retentionDays;
 
-        std::mutex mutex;
+        _STD mutex mutex;
 
     private:
-        Logger(const std::string& directory, size_t retention = 7);
+        Logger(const _STD string& directory, size_t retention = 7);
 
         ~Logger();
 
@@ -41,13 +41,13 @@ namespace masap::logging::logger
         Logger(const Logger&) = delete;
         Logger& operator=(const Logger&) = delete;
 
-        static Logger& getInstance(const std::string& directory = "logs", size_t retention = 7) {
+        static Logger& getInstance(const _STD string& directory = "logs", size_t retention = 7) {
             static Logger instance(directory, retention);
             return instance;
         }
     private:
-        std::string getCurrentDate();
-        std::string getCurrentTimestamp();
+        _STD string getCurrentDate();
+        _STD string getCurrentTimestamp();
 
         void openLogFile();
         void cleanupOldLogs();
@@ -60,12 +60,12 @@ namespace masap::logging::logger
 
         void rotateIfNeeded();
 
-        void log(LogLevel level, const std::string& message);
+        void log(LogLevel level, const _STD string& message);
 
     public:
-        void Info(const std::string& message);
-        void Warning(const std::string& message);
-        void Error(const std::string& message);
-        void Debug(const std::string& message);
+        void Info(const _STD string& message);
+        void Warning(const _STD string& message);
+        void Error(const _STD string& message);
+        void Debug(const _STD string& message);
     };
 }

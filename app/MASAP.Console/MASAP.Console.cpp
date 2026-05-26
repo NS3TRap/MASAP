@@ -1,10 +1,17 @@
-﻿// MASAP.Console.cpp : Этот файл содержит функцию "main". Здесь начинается и заканчивается выполнение программы.
-//
+﻿#include <crow.h>
 
-#include <iostream>
-#include <masap/interfaces/analysis/IAnalyzer.hpp>
+#include <masap/core/ConfigManager.hpp>
+#include <masap/api/APIServer.hpp>
+
+using namespace masap::config;
+using namespace masap::api::apiserver;
 
 int main()
 {
-    std::cout << "Hello World!\n";
+    ConfigManager::load("../config.conf");
+
+    auto& cfg = ConfigManager::get();
+
+    APIServer server(cfg);
+    server.run();
 }

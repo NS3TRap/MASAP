@@ -25,7 +25,7 @@ protected:
     std::unique_ptr<MSSQLRepository> repo;
 
     void SetUp() override {
-        ConfigManager::load("../config.conf");
+        ConfigManager::load("../../Config.conf");
         config = ConfigManager::get();
 
         repo = std::make_unique<MSSQLRepository>(config);

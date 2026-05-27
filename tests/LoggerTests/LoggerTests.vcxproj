@@ -58,7 +58,7 @@
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <WarningLevel>Level3</WarningLevel>
       <LanguageStandard>stdcpp17</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)include;$(SolutionDir)core/MASAP.Logging/include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)include;$(SolutionDir)core/MASAP.Core/include;$(SolutionDir)core/MASAP.Logging/include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -104,6 +104,9 @@
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\core\MASAP.Core\MASAP.Core.vcxproj">
+      <Project>{04e58750-2817-48e5-a824-209233181537}</Project>
+    </ProjectReference>
     <ProjectReference Include="..\..\core\MASAP.Logging\MASAP.Logging.vcxproj">
       <Project>{4fedddcd-dd0e-437e-840a-ede0e4028acc}</Project>
     </ProjectReference>

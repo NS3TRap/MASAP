@@ -3,7 +3,7 @@
 
 namespace masap::api::apiserver {
     APIServer::APIServer(Config& cfg)
-		: log(Logger::getInstance(cfg.logPath, cfg.logCount)), config(cfg)
+		: log(Logger::getInstance(cfg)), config(cfg)
     {
     }
 
@@ -13,7 +13,7 @@ namespace masap::api::apiserver {
 
         registerRoutes(app);
 
-        log.Info("MASAP API started on 127.0.0.1:" + config.apiPort);
+        log.Info("MASAP API started on 127.0.0.1:аааа" + config.apiPort);
         if (config.multithreaded) {
             app.bindaddr("127.0.0.1")
                 .port(config.apiPort)
@@ -31,17 +31,18 @@ namespace masap::api::apiserver {
     {
         // ===================== STATUS =====================
         CROW_ROUTE(app, "/status")
-            ([]()
+            ([this]()
                 {
                     crow::json::wvalue res;
                     res["status"] = "ok";
                     res["service"] = "MASAP.API";
+					log.Info("Status check received");
                     return res;
                 });
 
         // ===================== PREDICT =====================
         CROW_ROUTE(app, "/predict").methods(crow::HTTPMethod::Post)
-            ([](const crow::request& req)
+            ([this](const crow::request& req)
                 {
                     auto json = crow::json::load(req.body);
 
@@ -66,7 +67,7 @@ namespace masap::api::apiserver {
 
         // ===================== ANALYZE =====================
         CROW_ROUTE(app, "/analyze").methods(crow::HTTPMethod::Post)
-            ([](const crow::request& req)
+            ([this](const crow::request& req)
                 {
                     auto json = crow::json::load(req.body);
 
@@ -85,18 +86,6 @@ namespace masap::api::apiserver {
                     res["result"] = "TEST analysis";
 
                     return crow::response(res);
-                });
-
-        // ===================== FEATURES =====================
-        CROW_ROUTE(app, "/features")
-            ([]()
-                {
-                    crow::json::wvalue res;
-
-                    res["count"] = 0; // сюда потом подключишь feature pipeline
-                    res["status"] = "not implemented yet";
-
-                    return res;
                 });
     }
 }

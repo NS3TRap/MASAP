@@ -13,6 +13,118 @@ namespace masap::config
         size_t end = s.find_last_not_of(" \t\r\n");
         return (start == _STD string::npos) ? "" : s.substr(start, end - start + 1);
     }
+    static _STD string toLower(const _STD string& s) {
+        _STD string result = s;
+        _STD transform(result.begin(), result.end(), result.begin(),
+            [](unsigned char c) { return _STD tolower(c); });
+        return result;
+    }
+
+    // Реализация методов Config
+    _STD string Config::getString(const _STD string& key, const _STD string& defaultValue) const {
+        // Сначала проверяем специальные поля
+        if (key == "logPath") return logPath;
+        if (key == "mongoHost") return mongoHost;
+        if (key == "mongoDatabase") return mongoDatabase;
+        if (key == "mongoCollection") return mongoCollection;
+
+        // Затем проверяем extraParams
+        auto it = extraParams.find(key);
+        if (it != extraParams.end()) {
+            return it->second;
+        }
+
+        return defaultValue;
+    }
+
+    int Config::getInt(const _STD string& key, int defaultValue) const {
+        // Проверяем специальные поля
+        if (key == "logLevel") return logLevel;
+        if (key == "logCount") return logCount;
+        if (key == "apiPort") return apiPort;
+        if (key == "mongoPort") return mongoPort;
+
+        // Проверяем extraParams
+        auto it = extraParams.find(key);
+        if (it != extraParams.end()) {
+            try {
+                return _STD stoi(it->second);
+            }
+            catch (const _STD exception& e) {
+                _STD cerr << "Failed to convert " << key << "=" << it->second
+                    << " to int: " << e.what() << _STD endl;
+                return defaultValue;
+            }
+        }
+
+        return defaultValue;
+    }
+
+    bool Config::getBool(const _STD string& key, bool defaultValue) const {
+        // Проверяем специальные поля
+        if (key == "multithreaded") return multithreaded;
+
+        // Проверяем extraParams
+        auto it = extraParams.find(key);
+        if (it != extraParams.end()) {
+            _STD string value = toLower(trim(it->second));
+            if (value == "true" || value == "1" || value == "yes" || value == "on") {
+                return true;
+            }
+            if (value == "false" || value == "0" || value == "no" || value == "off") {
+                return false;
+            }
+            return defaultValue;
+        }
+
+        return defaultValue;
+    }
+
+    void Config::setString(const _STD string& key, const _STD string& value) {
+        // Обновляем специальные поля
+        if (key == "logPath") {
+            logPath = value;
+        }
+        else if (key == "mongoHost") {
+            mongoHost = value;
+        }
+        else if (key == "mongoDatabase") {
+            mongoDatabase = value;
+        }
+        else if (key == "mongoCollection") {
+            mongoCollection = value;
+        }
+        else {
+            extraParams[key] = value;
+        }
+    }
+
+    void Config::setInt(const _STD string& key, int value) {
+        if (key == "logLevel") {
+            logLevel = value;
+        }
+        else if (key == "logCount") {
+            logCount = value;
+        }
+        else if (key == "apiPort") {
+            apiPort = value;
+        }
+        else if (key == "mongoPort") {
+            mongoPort = value;
+        }
+        else {
+            extraParams[key] = _STD to_string(value);
+        }
+    }
+
+    void Config::setBool(const _STD string& key, bool value) {
+        if (key == "multithreaded") {
+            multithreaded = value;
+        }
+        else {
+            extraParams[key] = value ? "true" : "false";
+        }
+    }
 
     bool ConfigManager::load(const _STD string& path)
     {

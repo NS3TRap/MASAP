@@ -8,7 +8,7 @@ using namespace masap::api::apiserver;
 
 int main()
 {
-    ConfigManager::load("../config.conf");
+    ConfigManager::load("../../Config.conf");
 
     auto& cfg = ConfigManager::get();
 

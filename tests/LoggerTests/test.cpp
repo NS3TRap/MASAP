@@ -1,21 +1,24 @@
 #include "gtest/gtest.h"
 
 #include <masap/logging/Logger.hpp>
-
+#include <masap/core/ConfigManager.hpp>
 #include <filesystem>
 #include <fstream>
 #include <string>
 
+using namespace masap::config;
 using namespace masap::logging::logger;
 namespace fs = _STD filesystem;
 
 class LoggerTests : public ::testing::Test
 {
 protected:
-    const _STD string logDir = "test_logs";
+    _STD string logDir;
 
     void SetUp() override
     {
+        ConfigManager::load("../../Config.conf");
+		logDir = ConfigManager::get().logPath;
         fs::create_directories(logDir);
     }
 
@@ -42,20 +45,16 @@ protected:
 
 TEST_F(LoggerTests, LoggerCreatesLogDirectory)
 {
-    auto& logger =
-        masap::logging::logger::Logger::getInstance(
-            logDir,
-            7);
+    ConfigManager::load("../../Config.conf");
+    auto& logger = masap::logging::logger::Logger::getInstance(ConfigManager::get());
 
     EXPECT_TRUE(fs::exists(logDir));
 }
 
 TEST_F(LoggerTests, LoggerCreatesLogFile)
 {
-    auto& logger =
-        masap::logging::logger::Logger::getInstance(
-            logDir,
-            7);
+    ConfigManager::load("../../Config.conf");
+    auto& logger = masap::logging::logger::Logger::getInstance(ConfigManager::get());
 
     logger.Info("Test message");
 
@@ -66,10 +65,8 @@ TEST_F(LoggerTests, LoggerCreatesLogFile)
 
 TEST_F(LoggerTests, LoggerWritesInfoMessage)
 {
-    auto& logger =
-        masap::logging::logger::Logger::getInstance(
-            logDir,
-            7);
+    ConfigManager::load("../../Config.conf");
+    auto& logger = masap::logging::logger::Logger::getInstance(ConfigManager::get());
 
     logger.Info("Info test");
 
@@ -91,10 +88,8 @@ TEST_F(LoggerTests, LoggerWritesInfoMessage)
 
 TEST_F(LoggerTests, LoggerWritesWarningMessage)
 {
-    auto& logger =
-        masap::logging::logger::Logger::getInstance(
-            logDir,
-            7);
+    ConfigManager::load("../../Config.conf");
+    auto& logger = masap::logging::logger::Logger::getInstance(ConfigManager::get());
 
     logger.Warning("Warning test");
 
@@ -116,10 +111,8 @@ TEST_F(LoggerTests, LoggerWritesWarningMessage)
 
 TEST_F(LoggerTests, LoggerWritesErrorMessage)
 {
-    auto& logger =
-        masap::logging::logger::Logger::getInstance(
-            logDir,
-            7);
+    ConfigManager::load("../../Config.conf");
+    auto& logger = masap::logging::logger::Logger::getInstance(ConfigManager::get());
 
     logger.Error("Error test");
 
@@ -141,10 +134,8 @@ TEST_F(LoggerTests, LoggerWritesErrorMessage)
 
 TEST_F(LoggerTests, LoggerWritesDebugMessage)
 {
-    auto& logger =
-        masap::logging::logger::Logger::getInstance(
-            logDir,
-            7);
+    ConfigManager::load("../../Config.conf");
+    auto& logger = masap::logging::logger::Logger::getInstance(ConfigManager::get());
 
     logger.Debug("Debug test");
 
@@ -166,15 +157,10 @@ TEST_F(LoggerTests, LoggerWritesDebugMessage)
 
 TEST_F(LoggerTests, LoggerSingletonReturnsSameInstance)
 {
-    auto& logger1 =
-        masap::logging::logger::Logger::getInstance(
-            logDir,
-            7);
+    ConfigManager::load("../../Config.conf");
+    auto& logger1 = masap::logging::logger::Logger::getInstance(ConfigManager::get());
 
-    auto& logger2 =
-        masap::logging::logger::Logger::getInstance(
-            "another_logs",
-            30);
+    auto& logger2 = masap::logging::logger::Logger::getInstance(ConfigManager::get());
 
     EXPECT_EQ(&logger1, &logger2);
 }

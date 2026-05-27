@@ -2,10 +2,19 @@
 
 namespace masap::logging::logger {
 
-    Logger::Logger(const _STD string& directory, size_t retention) : logDirectory(directory), retentionDays(retention) {
-        if (!_STD filesystem::exists(logDirectory))
-        {
-            _STD filesystem::create_directories(logDirectory);
+    Logger::Logger(Config& cfg) : config(cfg){
+        logDirectory = cfg.getString("logPath", "../../logs");
+        logLevel = static_cast<LogLevel>(cfg.getInt("logLevel", 7));
+        retentionDays = cfg.getInt("logCount", 5);
+
+        try {
+            if (!_STD filesystem::exists(logDirectory)) {
+                _STD filesystem::create_directories(logDirectory);
+            }
+        }
+        catch (const _STD filesystem::filesystem_error& e) {
+            _STD cerr << "Failed to create log directory: " << e.what() << _STD endl;
+            logDirectory = ".";
         }
 
         cleanupOldLogs();
@@ -78,27 +87,27 @@ namespace masap::logging::logger {
     void Logger::cleanupOldLogs()
     {
         auto now =
-            std::filesystem::file_time_type::clock::now();
+            _STD filesystem::file_time_type::clock::now();
 
         for (const auto& entry :
-            std::filesystem::directory_iterator(logDirectory))
+            _STD filesystem::directory_iterator(logDirectory))
         {
             if (!entry.is_regular_file())
                 continue;
 
             auto lastWrite =
-                std::filesystem::last_write_time(entry);
+                _STD filesystem::last_write_time(entry);
 
             auto age =
                 now - lastWrite;
 
             auto days =
-                std::chrono::duration_cast<
-                std::chrono::hours>(age).count() / 24;
+                _STD chrono::duration_cast<
+                _STD chrono::hours>(age).count() / 24;
 
             if (days > retentionDays)
             {
-                std::filesystem::remove(entry.path());
+                _STD filesystem::remove(entry.path());
             }
         }
     }
@@ -164,8 +173,17 @@ namespace masap::logging::logger {
         }
     }
 
+    bool Logger::shouldLog(LogLevel messageLevel) const {
+        // Чем выше числовое значение, тем важнее уровень
+        // Предполагаем порядок: DEBUG(0) < INFO(1) < WARNING(2) < ERROR(3)
+        return static_cast<int>(messageLevel) >= static_cast<int>(logLevel);
+    }
+
     void Logger::log(LogLevel level, const _STD string& message)
     {
+        if (!shouldLog(level)) {
+            return;
+        }
         _STD lock_guard<_STD mutex> lock(mutex);
 
         rotateIfNeeded();

@@ -2,6 +2,10 @@
 #include <string>
 #include <fstream>
 #include <sstream>
+#include <unordered_map>
+#include <iostream>
+#include <algorithm>
+#include <cctype>
 
 namespace masap::config
 {
@@ -19,6 +23,19 @@ namespace masap::config
 		size_t mongoPort = 27017;
 		_STD string mongoDatabase = "masap";
 		_STD string mongoCollection = "data";
+
+        // Дополнительные параметры для гибкости
+        _STD unordered_map<_STD string, _STD string> extraParams;
+
+        // Методы для безопасного доступа к параметрам
+        _STD string getString(const _STD string& key, const _STD string& defaultValue = "") const;
+        int getInt(const _STD string& key, int defaultValue = 0) const;
+        bool getBool(const _STD string& key, bool defaultValue = false) const;
+
+        // Методы для установки параметров
+        void setString(const _STD string& key, const _STD string& value);
+        void setInt(const _STD string& key, int value);
+        void setBool(const _STD string& key, bool value);
     };
 
     class ConfigManager

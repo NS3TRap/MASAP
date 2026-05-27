@@ -6,7 +6,7 @@ namespace masap::repositories::mssql {
 		connected(false),
 		hEnv(SQL_NULL_HENV),
 		hDbc(SQL_NULL_HDBC),
-		log(Logger::getInstance(cfg.logPath, cfg.logCount))
+		log(Logger::getInstance(cfg))
 	{}
 
 	MSSQLRepository::~MSSQLRepository() {

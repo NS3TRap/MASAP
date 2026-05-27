@@ -1,4 +1,5 @@
 #pragma once
+#include <masap/core/ConfigManager.hpp>
 #include <iostream>
 #include <fstream>
 #include <sstream>
@@ -12,14 +13,16 @@
 #include <Windows.h>
 #endif
 
+using namespace masap::config;
+
 namespace masap::logging::logger
 {
     enum class LogLevel
     {
-        INFO,
-        WARNING,
-        ERR,
-        DEBUG
+        DEBUG = 0,
+        INFO = 1,
+        WARNING = 2,
+        ERR = 3
     };
 
     class Logger
@@ -29,11 +32,13 @@ namespace masap::logging::logger
         _STD ofstream logFile;
         _STD string currentDate;
         size_t retentionDays;
+        LogLevel logLevel;
 
+		Config& config;
         _STD mutex mutex;
 
     private:
-        Logger(const _STD string& directory, size_t retention = 7);
+        Logger(Config& cfg);
 
         ~Logger();
 
@@ -41,8 +46,8 @@ namespace masap::logging::logger
         Logger(const Logger&) = delete;
         Logger& operator=(const Logger&) = delete;
 
-        static Logger& getInstance(const _STD string& directory = "logs", size_t retention = 7) {
-            static Logger instance(directory, retention);
+        static Logger& getInstance(Config& cfg) {
+            static Logger instance(cfg);
             return instance;
         }
     private:
@@ -59,7 +64,7 @@ namespace masap::logging::logger
 #endif
 
         void rotateIfNeeded();
-
+        bool shouldLog(LogLevel messageLevel) const;
         void log(LogLevel level, const _STD string& message);
 
     public:

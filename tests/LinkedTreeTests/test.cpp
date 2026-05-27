@@ -167,8 +167,8 @@ TEST(TreeTest, MinMaxFunctions) {
     tree.append(3);
     tree.append(18);
 
-    EXPECT_EQ(*(tree.min(tree.root())), 3);
-    EXPECT_EQ(*(tree.max(tree.root())), 18);
+    EXPECT_EQ(*(tree.minNode(tree.root())), 3);
+    EXPECT_EQ(*(tree.maxNode(tree.root())), 18);
 }
 
 TEST(TreeTest, EmptyTreeBehavior) {

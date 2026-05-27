@@ -131,7 +131,7 @@ protected:
 
 TEST_F(RandomForestTests, ConstructFromStructure)
 {
-    _STD vector<_STD reference_wrapper<const CStructure>> forestStructure;
+    _STD vector<CStructure*> forestStructure;
     RandomForest rf(forestStructure);
 
     _STD vector<Sample> data;

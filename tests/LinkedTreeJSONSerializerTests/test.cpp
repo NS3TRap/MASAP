@@ -132,7 +132,7 @@ TEST(DecisionTreeJSONSerializer, SerializeTrainedDecisionTree)
 
     auto tree2 = ser.Deserialize(serialized);
 
-    DecisionTree dt2(tree2);
+    DecisionTree dt2(&tree2);
     dt.predict(train);
     auto serialized2 = ser.Serialize(tree2);
 

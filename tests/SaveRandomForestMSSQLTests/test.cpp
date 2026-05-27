@@ -1,0 +1,210 @@
+#include "gtest/gtest.h"
+
+#include <masap/mssqlrepository/MSSQLRepository.hpp>
+#include <masap/core/ConfigManager.hpp>
+#include <masap/linkedtreejsonserializer/LinkedTreeJSONSerializer.hpp>
+#include <masap/randomforest/RandomForest.hpp>
+#include <masap/decisiontree/DecisionTree.hpp>
+#include <masap/structures/LinkedTree.hpp>
+#include <vector>
+
+using namespace masap::serialization::linkedtreejsonserializer;
+using namespace masap::structures::linkedtree;
+using namespace masap::mlmodel::decisiontree;
+using namespace masap::mlmodel::randomforest;
+using namespace masap::schemes;
+
+using namespace masap::config;
+using json = nlohmann::json;
+using namespace masap::repositories::mssql;
+
+class MSSQLRepositoryTest : public ::testing::Test {
+protected:
+    Config config;
+
+    std::unique_ptr<MSSQLRepository> repo;
+
+    void SetUp() override {
+        ConfigManager::load("../config.conf");
+        config = ConfigManager::get();
+
+        repo = std::make_unique<MSSQLRepository>(config);
+
+        std::string conn =
+            "DRIVER={ODBC Driver 17 for SQL Server};"
+            "SERVER=localhost;"
+            "DATABASE=test;"
+            "Trusted_Connection=Yes;";
+
+        ASSERT_TRUE(repo->connect(conn));
+    }
+
+    void TearDown() override {
+        repo->execute("DELETE FROM DecisionTrees");
+        repo->execute("DELETE FROM RandomForestModels");
+        repo->disconnect();
+    }
+};
+
+TEST_F(MSSQLRepositoryTest, SaveSingleTreeToDatabase) {
+    // Arrange
+    LinkedTreeJSONSerializer serializer;
+    _STD vector<Sample> train;
+    _STD vector<double> f;
+
+    f = { 0.0 }; train.push_back(Sample(f, 0));
+    f = { 0.1 }; train.push_back(Sample(f, 0));
+    f = { 1.0 }; train.push_back(Sample(f, 1));
+    f = { 1.1 }; train.push_back(Sample(f, 1));
+
+    DecisionTree dt;
+    _STD vector<Sample> test;
+    // Обучаем
+    dt.fit(train, test);
+
+    const CStructure& cs = dt.getStructure();
+    const LinkedTree<_DTNodeData>* ltPtr = dynamic_cast<const LinkedTree<_DTNodeData>*>(&cs);
+    ASSERT_NE(ltPtr, nullptr);
+
+    json treeJson = serializer.Serialize(*ltPtr);
+
+    std::string jsonString = treeJson.dump();
+
+    // Создаем модель
+    json modelDoc = {
+        {"ModelName", "TestModel_SingleTree"},
+        {"NumTrees", 1},
+        {"Description", "Test model with single tree"}
+    };
+
+    ASSERT_TRUE(repo->insert("RandomForestModels", modelDoc));
+
+    // Получаем ModelID
+    json filter = { {"ModelName", "TestModel_SingleTree"} };
+    json result = repo->select("RandomForestModels", filter);
+    ASSERT_FALSE(result.empty());
+    int modelId = result[0]["ModelID"].get<int>();
+
+    // Act - сохраняем дерево
+    json treeRecord = {
+        {"ModelID", modelId},
+        {"TreeIndex", 0},
+        {"TreeJSON", jsonString}
+    };
+
+    bool inserted = repo->insert("DecisionTrees", treeRecord);
+
+    // Assert
+    ASSERT_TRUE(inserted);
+
+    // Проверяем сохранение
+    json treesFilter = { {"ModelID", modelId} };
+    json savedTrees = repo->select("DecisionTrees", treesFilter);
+
+    ASSERT_EQ(savedTrees.size(), 1);
+    ASSERT_TRUE(savedTrees[0].contains("TreeJSON"));
+
+    // Проверяем десериализацию
+    std::string savedJson = savedTrees[0]["TreeJSON"].get<std::string>();
+    json parsedJson = json::parse(savedJson);
+
+    auto deserializedTree = serializer.Deserialize(parsedJson);
+
+    DecisionTree dt2(deserializedTree);
+    dt2.predict(train);
+
+    ASSERT_NE(deserializedTree.croot().current, nullptr);
+}
+
+TEST_F(MSSQLRepositoryTest, SaveRandomForestToDatabase) {
+    // Arrange
+    LinkedTreeJSONSerializer serializer;
+
+    // Подготовка данных для обучения
+    std::vector<Sample> train;
+    std::vector<double> f;
+
+    // Создаем синтетические данные для бинарной классификации
+    for (int i = 0; i < 20; ++i) {
+        f = { static_cast<double>(i) / 20.0 };
+        int label = (i < 10) ? 0 : 1;
+        train.push_back(Sample(f, label));
+    }
+
+    // Обучаем RandomForest
+    RandomForest rf;
+    std::vector<Sample> test;
+    rf.fit(train, test);
+
+    // Получаем структуры деревьев
+    const auto& treeStructures = rf.getStructure();
+    size_t numTrees = treeStructures.size();
+
+    ASSERT_GT(numTrees, 0) << "RandomForest should have at least one tree";
+
+    // Создаем запись модели в БД
+    json modelDoc = {
+        {"ModelName", "TestRandomForest"},
+        {"NumTrees", static_cast<int>(numTrees)},
+        {"Description", "Random forest test model"}
+    };
+
+    ASSERT_TRUE(repo->insert("RandomForestModels", modelDoc));
+
+    // Получаем ModelID
+    json filter = { {"ModelName", "TestRandomForest"} };
+    json result = repo->select("RandomForestModels", filter);
+    ASSERT_FALSE(result.empty());
+    int modelId = result[0]["ModelID"].get<int>();
+
+    // Act - сохраняем каждое дерево
+    for (size_t i = 0; i < numTrees; ++i) {
+        // Получаем ссылку на дерево из reference_wrapper
+        const CStructure& structureRef = treeStructures[i].get();
+
+        // Приводим к LinkedTree
+        const LinkedTree<_DTNodeData>* ltPtr =
+            dynamic_cast<const LinkedTree<_DTNodeData>*>(&structureRef);
+
+        ASSERT_NE(ltPtr, nullptr) << "Failed to cast tree " << i << " to LinkedTree";
+
+        // Сериализуем дерево
+        json treeJson = serializer.Serialize(*ltPtr);
+        std::string jsonString = treeJson.dump();
+
+        // Сохраняем в БД
+        json treeRecord = {
+            {"ModelID", modelId},
+            {"TreeIndex", static_cast<int>(i)},
+            {"TreeJSON", jsonString}
+        };
+
+        bool inserted = repo->insert("DecisionTrees", treeRecord);
+        ASSERT_TRUE(inserted) << "Failed to insert tree " << i;
+    }
+
+    // Assert - проверяем, что все деревья сохранены
+    json treesFilter = { {"ModelID", modelId} };
+    json savedTrees = repo->select("DecisionTrees", treesFilter);
+
+    ASSERT_EQ(savedTrees.size(), numTrees);
+
+    // Проверяем, что каждое дерево можно восстановить (без создания DecisionTree)
+    std::vector<std::reference_wrapper<const CStructure>> loadedTrees;
+
+    for (const auto& treeJson : savedTrees) {
+        std::string savedJsonStr = treeJson["TreeJSON"].get<std::string>();
+        json parsedJson = json::parse(savedJsonStr);
+
+        auto deserializedTree = serializer.Deserialize(parsedJson);
+        ASSERT_NE(deserializedTree.croot().current, nullptr);
+
+        loadedTrees.push_back(std::cref(deserializedTree));
+    }
+
+    RandomForest rf2(loadedTrees);
+	rf2.predict(train);
+
+    std::cout << "Successfully saved " << numTrees << " trees" << std::endl;
+}
+

@@ -18,11 +18,31 @@
       <Platform>x64</Platform>
     </ProjectConfiguration>
   </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\LinkedTreeJSONSerializer.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="include\masap\linkedtreejsonserializer\LinkedTreeJSONSerializer.hpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\core\MASAP.Interfaces\MASAP.Interfaces.vcxproj">
+      <Project>{22a97265-486a-4276-aef8-7f28ec507456}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\..\core\MASAP.Schemes\MASAP.Schemes.vcxproj">
+      <Project>{111ab680-281e-4d95-9a0d-caebfe765fea}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\..\model\MASAP.DecisionTree\MASAP.DecisionTree.vcxproj">
+      <Project>{4dba4c52-1d53-4c77-8172-89b0d593ff51}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\..\structures\MASAP.LinkedTree\MASAP.LinkedTree.vcxproj">
+      <Project>{e70dab97-cad6-4a65-b4b3-a3a7315175df}</Project>
+    </ProjectReference>
+  </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
-    <ProjectGuid>{68195be8-8442-4ede-8cee-8bf5fd9c38c4}</ProjectGuid>
-    <RootNamespace>MASAPMongoDBRepository</RootNamespace>
+    <ProjectGuid>{c8d62b63-1018-409b-af4e-57e4f3bd2465}</ProjectGuid>
+    <RootNamespace>MASAPLinkedTreeJSONSerializer</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
@@ -108,8 +128,11 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <AdditionalIncludeDirectories>$(SolutionDir)model/MASAP.DecisionTree/include;$(SolutionDir)core/MASAP.Schemes/include;$(SolutionDir)core/MASAP.Interfaces/include;$(SolutionDir)structures/MASAP.LinkedTree/include;$(ProjectDir)include</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
     </ClCompile>
     <Link>
       <SubSystem>
@@ -134,19 +157,6 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
   </ItemDefinitionGroup>
-  <ItemGroup>
-    <ClInclude Include="framework.h" />
-    <ClInclude Include="pch.h" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClCompile Include="MASAP.MongoDBRepository.cpp" />
-    <ClCompile Include="pch.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
-    </ClCompile>
-  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

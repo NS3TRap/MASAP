@@ -12,8 +12,13 @@ namespace masap::config
         int logLevel = 7;
 		size_t logCount = 5;
 		// api server
-        int apiPort = 18080;
+        size_t apiPort = 18080;
         bool multithreaded = true;
+		// mongodb
+		_STD string mongoHost = "localhost";
+		size_t mongoPort = 27017;
+		_STD string mongoDatabase = "masap";
+		_STD string mongoCollection = "data";
     };
 
     class ConfigManager

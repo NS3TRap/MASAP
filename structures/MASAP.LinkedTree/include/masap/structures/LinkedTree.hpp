@@ -213,7 +213,6 @@ namespace masap::structures::linkedtree
          * @brief Конструктор по умолчанию (бинарное дерево).
          */
         LinkedTree() : LinkedTree(_BINARY_TREE) {}
-
         /**
          * @brief Конструктор с компаратором.
          */
@@ -379,7 +378,7 @@ namespace masap::structures::linkedtree
             return const_cast<LinkedTree*>(this)->find(cmp);
         }
 
-        _Nodeptr min(_Nodeptr node) {
+        _Nodeptr (min)(_Nodeptr node) {
             if (!node) return nullptr;
             _Nodeptr minNode = node;
 
@@ -393,15 +392,15 @@ namespace masap::structures::linkedtree
             return minNode;
         }
 
-        iterator min(iterator node) {
+        iterator (min)(iterator node) {
             return iterator(min(node.current));
         }
 
-        const_iterator min(iterator node) const {
+        const_iterator (min)(iterator node) const {
             return const_cast<LinkedTree*>(this)->min(node);
         }
 
-        _Nodeptr max(_Nodeptr node) {
+        _Nodeptr (max)(_Nodeptr node) {
             if (!node) return nullptr;
             _Nodeptr maxNode = node;
 
@@ -415,11 +414,11 @@ namespace masap::structures::linkedtree
             return maxNode;
         }
 
-        iterator max(iterator node) {
+        iterator (max)(iterator node) {
             return iterator(max(node.current));
         }
 
-        const_iterator max(iterator node) const {
+        const_iterator (max)(iterator node) const {
             return const_cast<LinkedTree*>(this)->max(node);
         }
 

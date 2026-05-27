@@ -28,6 +28,8 @@ namespace masap::repositories::mssql
 	private:
 		void extractError(SQLHANDLE handle, SQLSMALLINT type);
 		static _STD string buildWhereClause(const json& filter);
+		static _STD string escapeSQL(const std::string& s);
+		static _STD string jsonToSQLValue(const json& value);
 	public:
 		MSSQLRepository(Config& cfg);
 		virtual ~MSSQLRepository() override;

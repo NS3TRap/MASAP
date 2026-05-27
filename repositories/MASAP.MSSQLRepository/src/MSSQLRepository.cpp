@@ -160,23 +160,72 @@ namespace masap::repositories::mssql {
 			if (!where.empty())
 				where += " AND ";
 
-			where += it.key() + " = ";
-
-			if (it.value().is_string())
-			{
-				where += "'" + it.value().get<std::string>() + "'";
-			}
-			else if (it.value().is_number_float())
-			{
-				where += std::to_string(it.value().get<double>());
-			}
-			else
-			{
-				where += std::to_string(it.value().get<int>());
-			}
+			where +=it.key() +" = " +jsonToSQLValue(it.value());
 		}
 
 		return where;
+	}
+
+	std::string MSSQLRepository::escapeSQL(const std::string& s)
+	{
+		std::string result;
+
+		for (char c : s)
+		{
+			if (c == '\'')
+				result += "''";
+			else
+				result += c;
+		}
+
+		return result;
+	}
+
+	_STD string MSSQLRepository::jsonToSQLValue(const json& value)
+	{
+		if (value.is_string())
+		{
+			return "'" +
+				escapeSQL(
+					value.get<std::string>()
+				) +
+				"'";
+		}
+
+		if (value.is_object() || value.is_array())
+		{
+			return "'" +
+				escapeSQL(value.dump()) +
+				"'";
+		}
+
+		if (value.is_boolean())
+		{
+			return value.get<bool>()
+				? "1"
+				: "0";
+		}
+
+		if (value.is_number_float())
+		{
+			return std::to_string(
+				value.get<double>()
+			);
+		}
+
+		if (value.is_number_integer())
+		{
+			return std::to_string(
+				value.get<long long>()
+			);
+		}
+
+		if (value.is_null())
+		{
+			return "NULL";
+		}
+
+		return "NULL";
 	}
 
 	void MSSQLRepository::extractError(SQLHANDLE handle, SQLSMALLINT type) {
@@ -224,12 +273,7 @@ namespace masap::repositories::mssql {
 
 			columns += it.key();
 
-			if (it.value().is_string())
-				values += "'" + it.value().get<std::string>() + "'";
-			else if (it.value().is_number_float())
-				values += std::to_string(it.value().get<double>());
-			else
-				values += std::to_string(it.value().get<int>());
+			values += jsonToSQLValue(it.value());
 		}
 
 		_STD string query =
@@ -321,7 +365,7 @@ namespace masap::repositories::mssql {
 
 			for (SQLSMALLINT i = 1; i <= columns; i++)
 			{
-				char buffer[512] = { 0 };
+				char buffer[8192] = { 0 };
 
 				SQLRETURN dataRet =
 					SQLGetData(stmt, i, SQL_C_CHAR, buffer, sizeof(buffer), nullptr);
@@ -363,14 +407,7 @@ namespace masap::repositories::mssql {
 			if (!setClause.empty())
 				setClause += ", ";
 
-			setClause += it.key() + " = ";
-
-			if (it.value().is_string())
-				setClause += "'" + it.value().get<std::string>() + "'";
-			else if (it.value().is_number_float())
-				setClause += std::to_string(it.value().get<double>());
-			else
-				setClause += std::to_string(it.value().get<int>());
+			setClause +=it.key() +" = " +jsonToSQLValue(it.value());
 		}
 
 		_STD string sql =

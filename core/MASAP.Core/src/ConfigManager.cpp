@@ -42,11 +42,26 @@ namespace masap::config
             else if (key == "logLevel")
                 config.logLevel = _STD stoi(value);
 
+            else if (key == "logCount")
+                config.logCount = _STD stoi(value);
+
             else if (key == "apiPort")
                 config.apiPort = _STD stoi(value);
 
             else if (key == "multithreaded")
                 config.multithreaded = (value == "true" || value == "1");
+
+			else if (key == "mongoHost")
+				config.mongoHost = value;
+
+			else if (key == "mongoPort")
+				config.mongoPort = _STD stoi(value);
+
+            else if (key == "mongoDatabase")
+                config.mongoDatabase = value;
+
+            else if (key == "mongoCollection")
+				config.mongoCollection = value;
         }
 
         return true;
@@ -60,8 +75,14 @@ namespace masap::config
 
         file << "logPath=" << config.logPath << "\n";
         file << "logLevel=" << config.logLevel << "\n";
+        file << "logCount=" << config.logCount << "\n";
         file << "apiPort=" << config.apiPort << "\n";
         file << "multithreaded=" << (config.multithreaded ? "true" : "false") << "\n";
+
+        file << "mongoHost=" << config.mongoHost << "\n";
+        file << "mongoPort=" << config.mongoPort << "\n";
+        file << "mongoDatabase=" << config.mongoDatabase << "\n";
+        file << "mongoCollection=" << config.mongoCollection << "\n";
 
         return true;
     }

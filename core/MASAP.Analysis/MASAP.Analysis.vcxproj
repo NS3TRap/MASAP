@@ -37,6 +37,12 @@
     <ProjectReference Include="..\..\model\MASAP.RandomForest\MASAP.RandomForest.vcxproj">
       <Project>{f22b6f68-627a-4d79-b544-f41e1edcf5fe}</Project>
     </ProjectReference>
+    <ProjectReference Include="..\..\repositories\MASAP.MSSQLRepository\MASAP.MSSQLRepository.vcxproj">
+      <Project>{f52cdeda-7f14-4ba9-8f25-8e5ae8ee2cc7}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\..\serialization\MASAP.LinkedTreeJSONSerializer\MASAP.LinkedTreeJSONSerializer.vcxproj">
+      <Project>{c8d62b63-1018-409b-af4e-57e4f3bd2465}</Project>
+    </ProjectReference>
     <ProjectReference Include="..\..\serialization\MASAP.LinkedTreeSerializer\MASAP.LinkedTreeSerializer.vcxproj">
       <Project>{737ccef3-f24b-4a48-a69d-77fa578ad472}</Project>
     </ProjectReference>
@@ -151,7 +157,7 @@
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>$(SolutionDir)core/MASAP.Core/include;$(SolutionDir)analyzers/MASAP.CAPO/include;$(SolutionDir)analyzers/MASAP.CAPO-Forest/include;$(SolutionDir)model/MASAP.RandomForest/include;$(SolutionDir)model/MASAP.DecisionTree/include;$(SolutionDir)core/MASAP.Logging/include;$(SolutionDir)core/MASAP.Schemes/include;$(SolutionDir)core/MASAP.Interfaces/include;$(SolutionDir)structures/MASAP.LinkedTree/include;$(ProjectDir)include;$(SolutionDir)serialization/MASAP.LinkedTreeSerializer/include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)serialization/MASAP.LinkedTreeJSONSerializer/include;$(SolutionDir)repositories/MASAP.MSSQLRepository/include;$(SolutionDir)core/MASAP.Core/include;$(SolutionDir)analyzers/MASAP.CAPO/include;$(SolutionDir)analyzers/MASAP.CAPO-Forest/include;$(SolutionDir)model/MASAP.RandomForest/include;$(SolutionDir)model/MASAP.DecisionTree/include;$(SolutionDir)core/MASAP.Logging/include;$(SolutionDir)core/MASAP.Schemes/include;$(SolutionDir)core/MASAP.Interfaces/include;$(SolutionDir)structures/MASAP.LinkedTree/include;$(ProjectDir)include;$(SolutionDir)serialization/MASAP.LinkedTreeSerializer/include</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>

@@ -1,9 +1,11 @@
 #pragma once
 #include <crow.h>
 
+#include <masap/analysis/AnalysisService.hpp>
 #include <masap/logging/Logger.hpp>
 #include <masap/core/ConfigManager.hpp>
 
+using namespace masap::analysis;
 using namespace masap::config;
 using namespace masap::logging::logger;
 
@@ -16,8 +18,10 @@ namespace masap::api::apiserver
 		~APIServer() = default;
 		void run();
 	private:
+		_STD unique_ptr<AnalysisService> analysisService;
 		Config& config;
 		Logger& log;
+		crow::response handleUserCourseRequest(const crow::request& req, const _STD function<_STD string(int, int)>& handler);
 		void registerRoutes(crow::SimpleApp& app);
 	};
 }

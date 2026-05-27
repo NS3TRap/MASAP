@@ -23,7 +23,7 @@ namespace masap::mlmodel::randomforest
 		ensureForestInitialized();
 	}
 
-	RandomForest::RandomForest(const _STD vector<_STD reference_wrapper<const CStructure>>& structure) :
+	RandomForest::RandomForest(const _STD vector<CStructure*>& structure) :
 		treesCount(0),
 		splitCriterion("gini"),
 		maxDepth(10),
@@ -32,7 +32,7 @@ namespace masap::mlmodel::randomforest
 		// Build forest from provided structures (each should be a LinkedTree)
 		forest.clear();
 		forest.reserve(structure.size());
-		for (const auto& s : structure)
+		for (auto s : structure)
 		{
 			// DecisionTree has a constructor from CStructure
 			forest.push_back(_STD make_unique<DecisionTree>(s));

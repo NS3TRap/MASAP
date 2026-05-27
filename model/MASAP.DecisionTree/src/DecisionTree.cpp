@@ -59,20 +59,81 @@ namespace masap::mlmodel::decisiontree
 		}
 	}
 
-	DecisionTree::DecisionTree(const CStructure& tree)
+	DecisionTree::DecisionTree(const CStructure* existingTree)
 	{
-		this->tree = _STD make_unique<LinkedTree<_DTNodeData>>(
-			DT_UTILS_TREE_COMPARATOR
-		);
-
-		currentNodeId = 0;
-		buildTree(tree);
+		// Initialize default values 
+		minSamplesSplit = 2;  
+		// Create empty tree and default criterion 
+		tree = std::make_unique<LinkedTree<_DTNodeData>>(DT_UTILS_TREE_COMPARATOR); 
+		criterion = std::make_unique<GiniImpurity>(); 
+		// Copy the existing tree structure 
+		if (existingTree) {
+			buildTree(*existingTree); 
+		}
+		maxDepth = tree->depth();
+		currentNodeId = tree->size();
 	}
 
 	DecisionTree::~DecisionTree()
 	{
 		tree.reset();
 		criterion.reset();
+	}
+
+	void DecisionTree::buildTree(const CStructure& data)
+	{
+		tree->clear();
+		currentNodeId = 0;
+
+		const auto* srcTree =
+			dynamic_cast<const LinkedTree<_DTNodeData>*>(&data);
+
+		if (!srcTree || srcTree->empty())
+			return;
+
+		auto srcRoot = srcTree->croot();
+		if (!srcRoot.current)
+			return;
+
+		currentNodeId = 0;
+
+		auto root = tree->append(*srcRoot);
+
+		// обычная рекурсивная функция (НЕ std::function)
+		auto copyNode =
+			[&](auto&& self,
+				typename LinkedTree<_DTNodeData>::const_iterator src,
+				typename LinkedTree<_DTNodeData>::iterator dst) -> void
+			{
+				if (!src.current)
+					return;
+
+				// LEFT
+				if (src.current->getLeft())
+				{
+					auto lsrc = src;
+					lsrc.current = src.current->getLeft();
+
+					auto ldst =
+						tree->insert(dst, *lsrc, LinkedTree<_DTNodeData>::LEFT);
+
+					self(self, lsrc, ldst);
+				}
+
+				// RIGHT
+				if (src.current->getRight())
+				{
+					auto rsrc = src;
+					rsrc.current = src.current->getRight();
+
+					auto rdst =
+						tree->insert(dst, *rsrc, LinkedTree<_DTNodeData>::RIGHT);
+
+					self(self, rsrc, rdst);
+				}
+			};
+
+		copyNode(copyNode, srcRoot, root);
 	}
 
 	void DecisionTree::buildTreeRecursive(
@@ -458,12 +519,6 @@ namespace masap::mlmodel::decisiontree
 				right.push_back(sample);
 			}
 		}
-	}
-
-	void DecisionTree::buildTree(
-		const CStructure& data)
-	{
-		(void)data;
 	}
 
 	int DecisionTree::predictSample(

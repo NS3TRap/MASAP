@@ -220,7 +220,39 @@ namespace masap::structures::linkedtree
 
         /** @brief Деструктор. */
         ~LinkedTree() { clear(); }
+        LinkedTree(const LinkedTree&) = delete;
+        LinkedTree& operator=(const LinkedTree&) = delete;
+        LinkedTree(LinkedTree&& other) noexcept
+        {
+            _root = other._root;
+            _size = other._size;
+            _depth = other._depth;
+            _depthCounts = std::move(other._depthCounts);
+            _cmp = std::move(other._cmp);
 
+            other._root = nullptr;
+            other._size = 0;
+            other._depth = 0;
+        }
+        LinkedTree& operator=(LinkedTree&& other) noexcept
+        {
+            if (this != &other)
+            {
+                clear();
+
+                _root = other._root;
+                _size = other._size;
+                _depth = other._depth;
+                _depthCounts = std::move(other._depthCounts);
+                _cmp = std::move(other._cmp);
+
+                other._root = nullptr;
+                other._size = 0;
+                other._depth = 0;
+            }
+
+            return *this;
+        }
         /** @brief Очистка дерева. */
         void clear() {
             deleteTree(_root);
@@ -378,7 +410,7 @@ namespace masap::structures::linkedtree
             return const_cast<LinkedTree*>(this)->find(cmp);
         }
 
-        _Nodeptr (min)(_Nodeptr node) {
+        _Nodeptr (minNode)(_Nodeptr node) {
             if (!node) return nullptr;
             _Nodeptr minNode = node;
 
@@ -392,15 +424,15 @@ namespace masap::structures::linkedtree
             return minNode;
         }
 
-        iterator (min)(iterator node) {
-            return iterator(min(node.current));
+        iterator minNode(iterator node) {
+            return iterator(minNode(node.current));
         }
 
-        const_iterator (min)(iterator node) const {
-            return const_cast<LinkedTree*>(this)->min(node);
+        const_iterator (minNode)(iterator node) const {
+            return const_cast<LinkedTree*>(this)->minNode(node);
         }
 
-        _Nodeptr (max)(_Nodeptr node) {
+        _Nodeptr (maxNode)(_Nodeptr node) {
             if (!node) return nullptr;
             _Nodeptr maxNode = node;
 
@@ -414,12 +446,12 @@ namespace masap::structures::linkedtree
             return maxNode;
         }
 
-        iterator (max)(iterator node) {
-            return iterator(max(node.current));
+        iterator (maxNode)(iterator node) {
+            return iterator(maxNode(node.current));
         }
 
-        const_iterator (max)(iterator node) const {
-            return const_cast<LinkedTree*>(this)->max(node);
+        const_iterator (maxNode)(iterator node) const {
+            return const_cast<LinkedTree*>(this)->maxNode(node);
         }
 
         void remove(_Nodeptr node, bool removeChildren) {
@@ -504,7 +536,7 @@ namespace masap::structures::linkedtree
             }
 
             // CASE 4: two children
-            _Nodeptr successor = min(node->getRight());
+            _Nodeptr successor = minNode(node->getRight());
             node->setValue(successor->getValue());
 
             remove(successor, false);
@@ -522,9 +554,9 @@ namespace masap::structures::linkedtree
             remove(node, removeChildren);
         }
 
-        iterator begin() { return iterator(min(_root)); }
+        iterator begin() { return iterator(minNode(_root)); }
         iterator end() { return iterator(); }
-        const_iterator cbegin() { return const_iterator(min(_root)); }
+        const_iterator cbegin() { return const_iterator(minNode(_root)); }
         const_iterator cend() { return const_iterator(); }
     };
 }

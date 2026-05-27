@@ -7,6 +7,8 @@
 #include <masap/logging/Logger.hpp>
 #include <masap/core/ConfigManager.hpp>
 
+#include <masap/mssqlrepository/MSSQLRepository.hpp>
+#include <masap/linkedtreejsonserializer/LinkedTreeJSONSerializer.hpp>
 #include <masap/capo-forest/CAPO-Forest.hpp>
 #include <masap/randomforest/RandomForest.hpp>
 
@@ -14,10 +16,15 @@
 
 using namespace masap::interfaces::analysis;
 using namespace masap::interfaces::mlmodel;
+using namespace masap::interfaces::repositories;
 
 using namespace masap::logging::logger;
 using namespace masap::config;
 
+using namespace nlohmann;
+
+using namespace masap::serialization::linkedtreejsonserializer;
+using namespace masap::repositories::mssql;
 using namespace masap::mlmodel::randomforest;
 using namespace masap::analyzers::capo_forest;
 
@@ -27,11 +34,18 @@ namespace masap::analysis
 	{
 	private:
 		using json = nlohmann::json;
+		using CStructureRef = _STD vector<_STD reference_wrapper<const CStructure>>;
+		Logger& log;
+		Config& config;
 	public:
 		AnalysisService(Config& cfg);
 		~AnalysisService() = default;
-		_STD string analyze(const _STD string& data);
+		json predict(int userId, int courseId);
+		json predictWithTrajectory(int userId, int courseId);
+		bool dataUpdated(int courseId);
+		json getRecommendation(int userId, int courseId);
 	private:
-		Logger& log;
+		MLModel<CStructureRef>* loadModelForCourse(int courseId);
+
 	};
 }

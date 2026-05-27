@@ -25,18 +25,13 @@ namespace masap::mlmodel::randomforest
 			size_t minSplit
 		);
 
-		RandomForest(const _STD vector<_STD reference_wrapper<const CStructure>>& structure);
+		RandomForest(const _STD vector<CStructure*> &structure);
 
 		~RandomForest() override;
 
-		void fit(
-			const _STD vector<Sample>& train,
-			const _STD vector<Sample>& test
-		) override;
+		void fit(const _STD vector<Sample>& train,const _STD vector<Sample>& test) override;
 
-		_STD vector<int> predict(
-			const _STD vector<Sample>& data
-		) override;
+		_STD vector<int> predict(const _STD vector<Sample>& data) override;
 
 		const _STD vector<_STD reference_wrapper<const CStructure>>& getStructure() const override;
 

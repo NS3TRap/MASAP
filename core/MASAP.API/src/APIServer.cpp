@@ -3,7 +3,7 @@
 
 namespace masap::api::apiserver {
     APIServer::APIServer(Config& cfg)
-		: log(Logger::getInstance(cfg)), config(cfg)
+		: log(Logger::getInstance(cfg)), config(cfg), analysisService(_STD make_unique<AnalysisService>(cfg))
     {
     }
 
@@ -27,6 +27,35 @@ namespace masap::api::apiserver {
         }
     }
 
+    crow::response APIServer::handleUserCourseRequest(const crow::request& req, const _STD function<_STD string(int, int)>& handler){
+        auto json = crow::json::load(req.body);
+
+        if (!json)
+        {
+            return crow::response(400, "Invalid JSON");
+        }
+
+        if (!json.has("UserID") || json["UserID"].t() != crow::json::type::Number)
+        {
+            return crow::response(400, "Invalid or missing UserID");
+        }
+
+        if (!json.has("CourseID") || json["CourseID"].t() != crow::json::type::Number)
+        {
+            return crow::response(400, "Invalid or missing CourseID");
+        }
+
+        int userId = json["UserID"].i();
+        int courseId = json["CourseID"].i();
+
+        auto result = handler(userId, courseId);
+
+        crow::json::wvalue res;
+        res["result"] = result;
+
+        return crow::response(res);
+    }
+
     void APIServer::registerRoutes(crow::SimpleApp& app)
     {
         // ===================== STATUS =====================
@@ -36,12 +65,58 @@ namespace masap::api::apiserver {
                     crow::json::wvalue res;
                     res["status"] = "ok";
                     res["service"] = "MASAP.API";
-					log.Info("Status check received");
-                    return res;
+
+                    log.Info("Status check received");
+
+                    return crow::response(res);
+                });
+
+        // ===================== GET RECOMMENDATION =====================
+        CROW_ROUTE(app, "/getRecommendation")
+            .methods(crow::HTTPMethod::Post)
+            ([this](const crow::request& req)
+                {
+					log.Info("Get recommendation request received: " + req.body);
+                    return handleUserCourseRequest(
+                        req,
+                        [this](int userId, int courseId)
+                        {
+                            return analysisService->getRecommendation(userId, courseId);
+                        }
+                    );
                 });
 
         // ===================== PREDICT =====================
-        CROW_ROUTE(app, "/predict").methods(crow::HTTPMethod::Post)
+        CROW_ROUTE(app, "/predict")
+            .methods(crow::HTTPMethod::Post)
+            ([this](const crow::request& req)
+                {
+                    return handleUserCourseRequest(
+                        req,
+                        [this](int userId, int courseId)
+                        {
+                            return analysisService->predict(userId, courseId);
+                        }
+                    );
+                });
+
+        // ===================== PREDICT WITH TRAJECTORY =====================
+        CROW_ROUTE(app, "/predictWithTrajectory")
+            .methods(crow::HTTPMethod::Post)
+            ([this](const crow::request& req)
+                {
+                    return handleUserCourseRequest(
+                        req,
+                        [this](int userId, int courseId)
+                        {
+                            return analysisService->predictWithTrajectory(userId, courseId);
+                        }
+                    );
+                });
+
+        // ===================== DATA UPDATED =====================
+        CROW_ROUTE(app, "/dataUpdated")
+            .methods(crow::HTTPMethod::Post)
             ([this](const crow::request& req)
                 {
                     auto json = crow::json::load(req.body);
@@ -51,39 +126,17 @@ namespace masap::api::apiserver {
                         return crow::response(400, "Invalid JSON");
                     }
 
-                    std::vector<double> features;
+                    if (!json.has("CourseID") || json["CourseID"].t() != crow::json::type::Number)
+                    {
+                        return crow::response(400, "Invalid or missing CourseID");
+                    }
 
-                    for (auto& v : json["features"])
-                        features.push_back(v.d());
+                    int courseId = json["CourseID"].i();
 
-                    /*analysis::MLMController controller;
-                    int prediction = controller.predict(features);*/
-
-                    crow::json::wvalue res;
-                    res["prediction"] = "TEST predict";
-
-                    return crow::response(res);
-                });
-
-        // ===================== ANALYZE =====================
-        CROW_ROUTE(app, "/analyze").methods(crow::HTTPMethod::Post)
-            ([this](const crow::request& req)
-                {
-                    auto json = crow::json::load(req.body);
-
-                    if (!json)
-                        return crow::response(400);
-
-                    std::vector<double> features;
-
-                    for (auto& v : json["features"])
-                        features.push_back(v.d());
-
-                    /*analysis::MLMController controller;
-                    auto result = controller.analyze(features);*/
+                    auto result = analysisService->dataUpdated(courseId);
 
                     crow::json::wvalue res;
-                    res["result"] = "TEST analysis";
+                    res["result"] = static_cast<bool>(result);
 
                     return crow::response(res);
                 });

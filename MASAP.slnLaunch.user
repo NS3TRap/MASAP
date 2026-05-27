@@ -3,7 +3,7 @@
     "Name": "Тесты",
     "Projects": [
       {
-        "Path": "tests\\LoggerTests\\LoggerTests.vcxproj",
+        "Path": "tests\\SaveRandomForestMSSQLTests\\SaveRandomForestMSSQLTests.vcxproj",
         "Action": "Start"
       }
     ]

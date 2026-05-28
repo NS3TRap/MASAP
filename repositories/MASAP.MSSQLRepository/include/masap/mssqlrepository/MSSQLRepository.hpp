@@ -49,6 +49,7 @@ namespace masap::repositories::mssql
 		virtual bool remove(const _STD string& table, const json& filter) override;
 		// Utility
 		virtual bool execute(const _STD string& query) override;
+		json executeQuery(const std::string& query) override;
 		virtual bool ping() override;
 		virtual _STD string getLastError() const override;
 	};

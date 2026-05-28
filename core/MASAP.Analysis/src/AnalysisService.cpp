@@ -11,7 +11,8 @@ namespace masap::analysis
 		_STD string query =
 			"SELECT "
 			"tr.user_id, "
-			"tr.result, "
+			"tr.score, "
+			"tr.grade, "
 			"t.is_control "
 			"FROM Test_results tr "
 			"INNER JOIN Tests t "
@@ -20,10 +21,11 @@ namespace masap::analysis
 			_STD to_string(courseId);
 
 		if (userId != -1)
-			query +=" AND tr.user_id = " +_STD to_string(userId);
+			query +=" AND tr.id = " +_STD to_string(userId);
 
-		query +=" ORDER BY tr.user_id, t.id;";
-		json rawData = dbRepo.execute(query);
+		query +=" ORDER BY tr.id, t.id;";
+		log.Debug("Executing query: " + query);
+		json rawData = dbRepo.executeQuery(query);
 
 		if (rawData.empty())
 		{
@@ -31,20 +33,44 @@ namespace masap::analysis
 			return {};
 		}
 
+		log.Debug("rawData type: " + _STD to_string(static_cast<int>(rawData.type())));
+		log.Debug("rawData size: " + _STD to_string(rawData.size()));
+
 		_STD unordered_map<int,_STD vector<double>> featuresMap;
 		_STD unordered_map<int, int> labelsMap;
 
 		for (const auto& row : rawData)
 		{
-			int currentUserId = row["user_id"].get<int>();
-			double score = row["score"].get<double>();
-			int grade = row["grade"].get<int>();
-			bool isControl = row["is_control"].get<bool>();
+			if (!row.contains("user_id")) {
+				log.Error("Row missing 'user_id' field");
+				continue;
+			}
+			if (!row.contains("score")) {
+				log.Error("Row  missing 'score' field");
+				continue;
+			}
+			if (!row.contains("grade")) {
+				log.Error("Row  missing 'grade' field");
+				continue;
+			}
+			if (!row.contains("is_control")) {
+				log.Error("Row missing 'is_control' field");
+				continue;
+			}
+			try {
+				int currentUserId = row["user_id"].get<int>();
+				double score = row["score"].get<double>();
+				int grade = row["grade"].get<int>();
+				bool isControl = row["is_control"].get<int>() != 0;
 
-			if (isControl)
-				labelsMap[currentUserId] = static_cast<int>(grade);
-			else
-				featuresMap[currentUserId].push_back(score);
+				if (isControl)
+					labelsMap[currentUserId] = static_cast<int>(grade);
+				else
+					featuresMap[currentUserId].push_back(score);
+			}
+			catch (const _STD exception& e) {
+				log.Error("Row data: " + row.dump());
+			}
 		}
 
 		_STD vector<Sample> data;
@@ -126,6 +152,7 @@ namespace masap::analysis
 	json AnalysisService::analyze(int userId, int courseId) {
 		log.Info("Getting recommendation for user " + _STD to_string(userId) + " and course " + _STD to_string(courseId));
 		_STD unique_ptr<IDBRepository> dbRepo = _STD make_unique<MSSQLRepository>(config);
+		dbRepo->connect(conn);
 		_STD vector<Sample> data = fetchUsersData(*dbRepo, courseId, userId);
 
 		if (data.empty()) {
@@ -171,7 +198,7 @@ namespace masap::analysis
 		try {
 			return json::parse(res);
 		}
-		catch (const std::exception&) {
+		catch (const _STD exception&) {
 			log.Error("Failed to parse CAPO Forest response");
 			return json{ {"error", "Invalid CAPO Forest response"} };
 		}
@@ -187,6 +214,7 @@ namespace masap::analysis
 		log.Info("Predicting for user " + _STD to_string(userId) + " and course " + _STD to_string(courseId));
 
 		_STD unique_ptr<IDBRepository> dbRepo = _STD make_unique<MSSQLRepository>(config);
+		dbRepo->connect(conn);
 		_STD vector<Sample> data = fetchUsersData(*dbRepo, courseId, userId);
 
 		if (data.empty()) {
@@ -200,7 +228,6 @@ namespace masap::analysis
 			log.Warning("Failed to load RandomForest model for course " + _STD to_string(courseId));
 			return json{ {"error","Failed to load RandomForest model"} };
 		}
-
 		return makePrediction(*loadedForest.model,data,userId,courseId);
 	}
 
@@ -241,7 +268,7 @@ namespace masap::analysis
 		try{
 			dbRepo.insert("RandomForestModels",modelDoc);
 		}
-		catch (const std::exception&) {
+		catch (const _STD exception&) {
 			log.Error("Failed to insert model metadata for course " +_STD to_string(courseId));
 			return -1;
 		}
@@ -264,6 +291,7 @@ namespace masap::analysis
 		log.Info("Checking if data updated for course " + _STD to_string(courseId));
 		LinkedTreeJSONSerializer serializer;
 		_STD unique_ptr<IDBRepository> dbRepo = _STD make_unique<MSSQLRepository>(config);
+		dbRepo->connect(conn);
 		_STD vector<Sample> data = fetchUsersData(*dbRepo, courseId, -1);
 
 		if (data.empty()) {
@@ -305,7 +333,7 @@ namespace masap::analysis
 			try {
 				dbRepo->insert("DecisionTrees", treeRecord);
 			}
-			catch (const std::exception&) {
+			catch (const _STD exception&) {
 				log.Error("Failed to insert tree " + _STD to_string(i) + " for model " + _STD to_string(modelId));
 				return false;
 			}

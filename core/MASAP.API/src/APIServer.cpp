@@ -130,13 +130,13 @@ namespace masap::api::apiserver {
                         return crow::response(400, "Invalid JSON");
                     }
 
-                    if (!json.has("CourseID") || json["CourseID"].t() != crow::json::type::Number)
+                    if (!json.has("courseID") || json["courseID"].t() != crow::json::type::Number)
                     {
-						log.Debug("Invalid or missing CourseID in dataUpdated endpoint: " + req.body);
-                        return crow::response(400, "Invalid or missing CourseID");
+						log.Debug("Invalid or missing courseID in dataUpdated endpoint: " + req.body);
+                        return crow::response(400, "Invalid or missing courseID");
                     }
 
-                    int courseId = json["CourseID"].i();
+                    int courseId = json["courseID"].i();
 
                     auto result = analysisService->dataUpdated(courseId);
 

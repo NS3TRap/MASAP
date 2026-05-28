@@ -88,6 +88,82 @@ namespace masap::repositories::mssql {
 		return true;
 	}
 
+	nlohmann::json MSSQLRepository::executeQuery(const std::string& query) {
+		if (!connected)
+			return json::array();
+
+		SQLHSTMT stmt;
+		SQLRETURN ret = SQLAllocHandle(SQL_HANDLE_STMT, hDbc, &stmt);
+
+		if (!SQL_SUCCEEDED(ret))
+			return json::array();
+
+		ret = SQLExecDirectA(stmt, (SQLCHAR*)query.c_str(), SQL_NTS);
+
+		if (!SQL_SUCCEEDED(ret)) {
+			extractError(stmt, SQL_HANDLE_STMT);
+			SQLFreeHandle(SQL_HANDLE_STMT, stmt);
+			return json::array();
+		}
+
+		// Получаем количество колонок
+		SQLSMALLINT columns = 0;
+		if (!SQL_SUCCEEDED(SQLNumResultCols(stmt, &columns))) {
+			SQLFreeHandle(SQL_HANDLE_STMT, stmt);
+			return json::array();
+		}
+
+		if (columns <= 0) {
+			SQLFreeHandle(SQL_HANDLE_STMT, stmt);
+			return json::array();  // Нет данных
+		}
+
+		// Получаем имена колонок (как в методе select)
+		std::vector<std::string> colNames(columns);
+		for (SQLSMALLINT i = 1; i <= columns; i++) {
+			char name[256] = { 0 };
+			SQLSMALLINT nameLen = 0;
+			SQLDescribeColA(stmt, i, (SQLCHAR*)name, sizeof(name), &nameLen, nullptr, nullptr, nullptr, nullptr);
+			colNames[i - 1] = name;
+		}
+
+		json result = json::array();
+
+		while (SQLFetch(stmt) != SQL_NO_DATA) {
+			json row = json::object();
+
+			for (SQLSMALLINT i = 1; i <= columns; i++) {
+				char buffer[8192] = { 0 };
+				if (SQL_SUCCEEDED(SQLGetData(stmt, i, SQL_C_CHAR, buffer, sizeof(buffer), nullptr))) {
+					if (buffer[0] != '\0') {
+						std::string value(buffer);
+
+						// Пытаемся преобразовать в число
+						char* end = nullptr;
+						double d = std::strtod(value.c_str(), &end);
+						if (end != value.c_str() && *end == '\0') {
+							row[colNames[i - 1]] = d;  // Число
+						}
+						else {
+							row[colNames[i - 1]] = value;  // Строка
+						}
+					}
+					else {
+						row[colNames[i - 1]] = nullptr;
+					}
+				}
+				else {
+					row[colNames[i - 1]] = nullptr;
+				}
+			}
+
+			result.push_back(row);
+		}
+
+		SQLFreeHandle(SQL_HANDLE_STMT, stmt);
+		return result;
+	}
+
 	bool MSSQLRepository::execute(const _STD string& query) {
 		if (!connected)
 			return false;

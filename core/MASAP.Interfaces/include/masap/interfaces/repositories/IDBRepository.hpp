@@ -33,6 +33,7 @@ namespace masap::interfaces::repositories
 		virtual bool remove(const _STD string& table, const json& filter) = 0;
 
 		// Utility
+		virtual json executeQuery(const std::string& query) = 0;
 		virtual bool execute(const _STD string& query) = 0;
 		virtual bool ping() = 0;
 		virtual _STD string getLastError() const = 0;

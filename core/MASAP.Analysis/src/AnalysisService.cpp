@@ -140,7 +140,7 @@ namespace masap::analysis
 		_STD vector<Sample> data = fetchUsersData(*dbRepo, courseId, userId);
 
 		if (data.empty()) {
-			log.Warning("No data found for course " + _STD to_string(courseId));
+			log.Warning("[CAPO] No data found for course " + _STD to_string(courseId));
 			return json{ {"error","No data found for course " + _STD to_string(courseId)} };
 		}
 
@@ -171,26 +171,27 @@ namespace masap::analysis
 		}
 
 		_STD unique_ptr<IAnalyzer<CAPOForestCS>> capoAnalyzer = _STD make_unique<CAPOForest>(forestMeta.size());
-		auto res = capoAnalyzer->Analyze(forestMeta, data);
-		if (res.find("\"error\"") != _STD string::npos) {
-			log.Error("CAPO Forest analysis failed for recommendation: " + res);
-			return json{ {"error","CAPO Forest analysis failed for recommendation"} };
-		}
-
 		json analysisResult;
-
+		auto res = capoAnalyzer->Analyze(forestMeta, data);
+		
 		try {
-			return json::parse(res);
+			analysisResult = json::parse(res);
 		}
 		catch (const _STD exception&) {
 			log.Error("Failed to parse CAPO Forest response");
 			return json{ {"error", "Invalid CAPO Forest response"} };
 		}
 
-		if (analysisResult.contains("error")) {
-			log.Error("CAPO Forest analysis failed for recommendation");
-			return json{ {"error", "CAPO Forest analysis failed for recommendation"} };
+		if (!analysisResult.contains("bestFeature") || analysisResult["bestFeature"].get<int>() == -1)
+		{
+			log.Info("CAPO Forest returned no optimal solution");
+			return json{
+				{"error", "no_solution"},
+				{"message", "No confident recommendation found"},
+				{"data", analysisResult}
+			};
 		}
+		return analysisResult;
 	}
 
 	json AnalysisService::predict(int userId, int courseId)

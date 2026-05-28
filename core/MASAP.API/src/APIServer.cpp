@@ -13,7 +13,7 @@ namespace masap::api::apiserver {
 
         registerRoutes(app);
 
-        log.Info("MASAP API started on 127.0.0.1:‡‡‡‡" + config.apiPort);
+        log.Info("MASAP API started on 127.0.0.1:" + config.apiPort);
         if (config.multithreaded) {
             app.bindaddr("127.0.0.1")
                 .port(config.apiPort)
@@ -32,16 +32,19 @@ namespace masap::api::apiserver {
 
         if (!json)
         {
+			log.Debug("Invalid JSON received in user-course request: " + req.body);
             return crow::response(400, "Invalid JSON");
         }
 
         if (!json.has("UserID") || json["UserID"].t() != crow::json::type::Number)
         {
+			log.Debug("Invalid or missing UserID in user-course request: " + req.body);
             return crow::response(400, "Invalid or missing UserID");
         }
 
         if (!json.has("CourseID") || json["CourseID"].t() != crow::json::type::Number)
         {
+			log.Debug("Invalid or missing CourseID in user-course request: " + req.body);
             return crow::response(400, "Invalid or missing CourseID");
         }
 
@@ -73,7 +76,7 @@ namespace masap::api::apiserver {
 
         // ===================== GET RECOMMENDATION =====================
         CROW_ROUTE(app, "/getRecommendation")
-            .methods(crow::HTTPMethod::Post)
+            .methods(crow::HTTPMethod::GET)
             ([this](const crow::request& req)
                 {
 					log.Info("Get recommendation request received: " + req.body);
@@ -88,7 +91,7 @@ namespace masap::api::apiserver {
 
         // ===================== PREDICT =====================
         CROW_ROUTE(app, "/predict")
-            .methods(crow::HTTPMethod::Post)
+            .methods(crow::HTTPMethod::GET)
             ([this](const crow::request& req)
                 {
                     return handleUserCourseRequest(
@@ -102,7 +105,7 @@ namespace masap::api::apiserver {
 
         // ===================== PREDICT WITH TRAJECTORY =====================
         CROW_ROUTE(app, "/predictWithTrajectory")
-            .methods(crow::HTTPMethod::Post)
+            .methods(crow::HTTPMethod::GET)
             ([this](const crow::request& req)
                 {
                     return handleUserCourseRequest(
@@ -123,11 +126,13 @@ namespace masap::api::apiserver {
 
                     if (!json)
                     {
+						log.Debug("Invalid JSON received in dataUpdated endpoint: " + req.body);
                         return crow::response(400, "Invalid JSON");
                     }
 
                     if (!json.has("CourseID") || json["CourseID"].t() != crow::json::type::Number)
                     {
+						log.Debug("Invalid or missing CourseID in dataUpdated endpoint: " + req.body);
                         return crow::response(400, "Invalid or missing CourseID");
                     }
 

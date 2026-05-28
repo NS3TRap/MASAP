@@ -90,30 +90,6 @@ _STD vector<Sample> loadIrisDataset(
     return dataset;
 }
 
-static void trainTestSplit(
-    _STD vector<Sample> data,
-    _STD vector<Sample>& train,
-    _STD vector<Sample>& test,
-    double trainRatio = 0.8)
-{
-    _STD mt19937 rng(50);
-
-    _STD shuffle(data.begin(), data.end(), rng);
-
-    size_t trainSize =
-        static_cast<size_t>(data.size() * trainRatio);
-
-    train.assign(
-        data.begin(),
-        data.begin() + trainSize
-    );
-
-    test.assign(
-        data.begin() + trainSize,
-        data.end()
-    );
-}
-
 class DecisionTreeTest : public ::testing::Test
 {
 protected:

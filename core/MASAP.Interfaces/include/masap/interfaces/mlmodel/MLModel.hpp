@@ -1,6 +1,7 @@
 #pragma once
 #include <masap/interfaces/cstructure/CStructure.hpp>
 #include <vector>
+#include <random>
 
 using namespace masap::interfaces::cstructure;
 
@@ -16,6 +17,16 @@ namespace masap::interfaces::mlmodel
 		}
 		Sample() : label(0) {}
 	};
+
+	static void trainTestSplit(_STD vector<Sample> data,_STD vector<Sample>& train, _STD vector<Sample>& test, double trainRatio = 0.8, int seed = 50){
+		_STD mt19937 rng(seed);
+		_STD shuffle(data.begin(), data.end(), rng);
+
+		size_t trainSize = static_cast<size_t>(data.size() * trainRatio);
+
+		train.assign(data.begin(),data.begin() + trainSize);
+		test.assign(data.begin() + trainSize,data.end());
+	}
 
 	template<typename _Ty>
 	class MLModel

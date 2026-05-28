@@ -3,7 +3,7 @@
     "Name": "Тесты",
     "Projects": [
       {
-        "Path": "tests\\RandomForestTests\\RandomForestTests.vcxproj",
+        "Path": "app\\MASAP.Console\\MASAP.Console.vcxproj",
         "Action": "Start"
       }
     ]

@@ -145,7 +145,7 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <LanguageStandard>stdcpp17</LanguageStandard>
-      <AdditionalIncludeDirectories>$(SolutionDir)core/MASAP.Analysis/include;$(SolutionDir)core/MASAP.Core/include;$(SolutionDir)core/MASAP.Logging/include;$(ProjectDir)include;$(SolutionDir)core/MASAP.Schemes/include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)core/MASAP.Analysis/include;$(SolutionDir)serialization/MASAP.LinkedTreeJSONSerializer/include;$(SolutionDir)repositories/MASAP.MSSQLRepository/include;$(SolutionDir)core/MASAP.Core/include;$(SolutionDir)analyzers/MASAP.CAPO/include;$(SolutionDir)analyzers/MASAP.CAPO-Forest/include;$(SolutionDir)model/MASAP.RandomForest/include;$(SolutionDir)model/MASAP.DecisionTree/include;$(SolutionDir)core/MASAP.Logging/include;$(SolutionDir)core/MASAP.Schemes/include;$(SolutionDir)core/MASAP.Interfaces/include;$(SolutionDir)structures/MASAP.LinkedTree/include;$(ProjectDir)include;$(SolutionDir)serialization/MASAP.LinkedTreeSerializer/include</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
     </ClCompile>
     <Link>

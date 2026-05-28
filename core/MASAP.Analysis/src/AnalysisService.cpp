@@ -1,4 +1,4 @@
-#include <masap/analysis/AnalysisService.hpp>
+#include <masap/service/AnalysisService.hpp>
 
 namespace masap::analysis
 {
@@ -11,7 +11,7 @@ namespace masap::analysis
 	{
 		log.Info("Predicting for user " + _STD to_string(userId) + " and course " + _STD to_string(courseId));
 		_STD unique_ptr<IDBRepository> dbRepo = _STD make_unique<MSSQLRepository>(config);
-		int prediction = -1; // Placeholder for prediction result
+		int prediction = -1;
 		_STD vector<Sample> data;
 		LinkedTreeJSONSerializer serializer;
 

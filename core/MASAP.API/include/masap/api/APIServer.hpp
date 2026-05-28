@@ -1,7 +1,7 @@
 #pragma once
 #include <crow.h>
 
-#include <masap/analysis/AnalysisService.hpp>
+#include <masap/service/AnalysisService.hpp>
 #include <masap/logging/Logger.hpp>
 #include <masap/core/ConfigManager.hpp>
 

@@ -38,7 +38,6 @@ namespace masap::analysis
 
 	struct LoadedRandomForest
 	{
-		_STD vector<_STD unique_ptr<LinkedTree<_DTNodeData>>> storage;
 		_STD unique_ptr<MLModel<CStructureRef>> model;
 	};
 

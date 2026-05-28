@@ -21,7 +21,7 @@ namespace masap::api::apiserver
 		_STD unique_ptr<AnalysisService> analysisService;
 		Config& config;
 		Logger& log;
-		crow::response handleUserCourseRequest(const crow::request& req, const _STD function<_STD string(int, int)>& handler);
+		crow::response handleUserCourseRequest(const crow::request& req, const _STD function<nlohmann::json(int, int)>& handler);
 		void registerRoutes(crow::SimpleApp& app);
 	};
 }

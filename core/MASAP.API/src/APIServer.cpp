@@ -27,36 +27,26 @@ namespace masap::api::apiserver {
         }
     }
 
-    crow::response APIServer::handleUserCourseRequest(const crow::request& req, const _STD function<_STD string(int, int)>& handler){
-        auto json = crow::json::load(req.body);
+    crow::response APIServer::handleUserCourseRequest(const crow::request& req,const _STD function<nlohmann::json(int, int)>& handler){
+        const char* userIdStr = req.url_params.get("userId");
+        const char* courseIdStr = req.url_params.get("courseId");
 
-        if (!json)
-        {
-			log.Debug("Invalid JSON received in user-course request: " + req.body);
-            return crow::response(400, "Invalid JSON");
+        if (!userIdStr || !courseIdStr)
+            return crow::response(400, "Missing userId or courseId");
+
+        int userId, courseId;
+
+        try {
+            userId = _STD stoi(userIdStr);
+            courseId = _STD stoi(courseIdStr);
         }
-
-        if (!json.has("UserID") || json["UserID"].t() != crow::json::type::Number)
-        {
-			log.Debug("Invalid or missing UserID in user-course request: " + req.body);
-            return crow::response(400, "Invalid or missing UserID");
+        catch (...) {
+            return crow::response(400, "Invalid userId or courseId");
         }
-
-        if (!json.has("CourseID") || json["CourseID"].t() != crow::json::type::Number)
-        {
-			log.Debug("Invalid or missing CourseID in user-course request: " + req.body);
-            return crow::response(400, "Invalid or missing CourseID");
-        }
-
-        int userId = json["UserID"].i();
-        int courseId = json["CourseID"].i();
 
         auto result = handler(userId, courseId);
 
-        crow::json::wvalue res;
-        res["result"] = result;
-
-        return crow::response(res);
+        return crow::response(result.dump());
     }
 
     void APIServer::registerRoutes(crow::SimpleApp& app)

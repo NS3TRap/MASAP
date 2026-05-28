@@ -52,10 +52,10 @@ TEST_F(MSSQLRepositoryTest, SaveSingleTreeToDatabase) {
     _STD vector<Sample> train;
     _STD vector<double> f;
 
-    f = { 0.0 }; train.push_back(Sample(f, 0));
-    f = { 0.1 }; train.push_back(Sample(f, 0));
-    f = { 1.0 }; train.push_back(Sample(f, 1));
-    f = { 1.1 }; train.push_back(Sample(f, 1));
+    train.emplace_back(_STD vector<double>{0.1, 0.2}, 0);
+    train.emplace_back(_STD vector<double>{1.2, 0.1}, 0);
+    train.emplace_back(_STD vector<double>{1.0, 1.1}, 1);
+    train.emplace_back(_STD vector<double>{1.2, 1.3}, 1);
 
     DecisionTree dt;
     _STD vector<Sample> test;
@@ -125,11 +125,10 @@ TEST_F(MSSQLRepositoryTest, SaveRandomForestToDatabase) {
     _STD vector<double> f;
 
     // Создаем синтетические данные для бинарной классификации
-    for (int i = 0; i < 20; ++i) {
-        f = { static_cast<double>(i) / 20.0 };
-        int label = (i < 10) ? 0 : 1;
-        train.push_back(Sample(f, label));
-    }
+    train.emplace_back(_STD vector<double>{0.1, 0.2}, 0);
+    train.emplace_back(_STD vector<double>{1.2, 0.1}, 0);
+    train.emplace_back(_STD vector<double>{1.0, 1.1}, 1);
+    train.emplace_back(_STD vector<double>{1.2, 1.3}, 1);
 
     // Обучаем RandomForest
     RandomForest rf;
@@ -196,9 +195,7 @@ TEST_F(MSSQLRepositoryTest, SaveRandomForestToDatabase) {
 
     for (const auto& treeJson : savedTrees)
     {
-        _STD string savedJsonStr =
-            treeJson["TreeJSON"].get<_STD string>();
-
+        _STD string savedJsonStr = treeJson["TreeJSON"].get<_STD string>();
         json parsedJson = json::parse(savedJsonStr);
 
         storage.push_back(_STD make_unique<LinkedTree<_DTNodeData>>(serializer.Deserialize(parsedJson)));

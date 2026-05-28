@@ -245,14 +245,17 @@ namespace masap::serialization::linkedtreejsonserializer
             nodeData.isLeaf;
     }
 
-    _DTNodeData LinkedTreeJSONSerializer::DeserializeNode(
-        const nlohmann::json& jsonNode)
-    {
+    _DTNodeData LinkedTreeJSONSerializer::DeserializeNode(const nlohmann::json& jsonNode) {
+        // Проверяем существование поля featureIndex
+        size_t featureIndex = 0;
+        if (jsonNode.contains("featureIndex") && !jsonNode["featureIndex"].is_null())
+        {
+            featureIndex = jsonNode["featureIndex"].get<size_t>();
+        }
+
         return _DTNodeData(
             jsonNode.value("id", 0),
-            static_cast<size_t>(
-                jsonNode.value("featureIndex", 0)
-                ),
+            featureIndex,  // Используем корректно полученное значение
             jsonNode.value("threshold", 0.0),
             0.0,
             0.0,

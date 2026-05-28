@@ -7,7 +7,7 @@ namespace masap::mlmodel::randomforest
 {
 	RandomForest::RandomForest() :
 		treesCount(10),
-		splitCriterion("gini"),
+		splitCriterion("Gini"),
 		maxDepth(10),
 		minSplit(2)
 	{
@@ -25,7 +25,7 @@ namespace masap::mlmodel::randomforest
 
 	RandomForest::RandomForest(const _STD vector<CStructure*>& structure) :
 		treesCount(0),
-		splitCriterion("gini"),
+		splitCriterion("Gini"),
 		maxDepth(10),
 		minSplit(2)
 	{

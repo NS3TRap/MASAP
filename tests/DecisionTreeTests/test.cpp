@@ -227,3 +227,120 @@ TEST_F(DecisionTreeTest, TreeIsBuilt)
 
     EXPECT_GT(treePtr->size(), 1);
 }
+
+TEST(DecisionTreeTests, RealDatasetFeatureSelection)
+{
+    std::vector<Sample> train =
+    {
+        // label 3
+        {
+            {
+                62, 78, 92, 68, 80,
+                64, 76, 55, 70, 85
+            },
+            3
+        },
+
+        // label 3
+        {
+            {
+                58, 76, 66, 91, 69,
+                83, 52, 75, 71, 78
+            },
+            3
+        },
+
+        // label 4
+        {
+            {
+                63, 96, 75, 59, 71,
+                80, 66, 84, 62, 90
+            },
+            4
+        },
+
+        // label 4
+        {
+            {
+                75, 65, 95, 67, 77,
+                48, 79, 72, 90, 63
+            },
+            4
+        },
+
+        // label 2
+        {
+            {
+                82, 64, 50, 85, 74,
+                97, 69, 78, 65, 88
+            },
+            2
+        },
+
+        // label 3
+        {
+            {
+                81, 68, 93, 60, 77,
+                70, 94, 45, 79, 73
+            },
+            3
+        },
+
+        // label 4
+        {
+            {
+                70, 65, 75, 80, 72,
+                78, 74, 69, 71, 73
+            },
+            4
+        }
+    };
+
+    DecisionTree tree;
+
+    std::vector<Sample> emptyTest;
+
+    tree.fit(train, emptyTest);
+
+    const auto& structure = tree.getStructure();
+
+    auto linked =
+        dynamic_cast<
+        const LinkedTree<_DTNodeData>*
+        >(&structure);
+
+    ASSERT_NE(linked, nullptr);
+
+    auto root = linked->croot();
+
+    ASSERT_TRUE(root.current != nullptr);
+
+    std::cout
+        << "ROOT FEATURE INDEX = "
+        << root->featureIndex
+        << std::endl;
+
+    std::cout
+        << "ROOT THRESHOLD = "
+        << root->threshold
+        << std::endl;
+
+    ASSERT_TRUE(root.current->getLeft() != nullptr);
+    ASSERT_TRUE(root.current->getRight() != nullptr);
+
+    auto left = root;
+    left.current = root.current->getLeft();
+
+    auto right = root;
+    right.current = root.current->getRight();
+
+    std::cout
+        << "LEFT IS LEAF = "
+        << left->isLeaf
+        << std::endl;
+
+    std::cout
+        << "RIGHT IS LEAF = "
+        << right->isLeaf
+        << std::endl;
+}

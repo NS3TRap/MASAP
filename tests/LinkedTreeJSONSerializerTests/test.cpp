@@ -111,7 +111,7 @@ TEST(DecisionTreeJSONSerializer, SerializeTrainedDecisionTree)
     _STD vector<Sample> train;
 
     train.emplace_back(_STD vector<double>{0.1, 0.2},0);
-    train.emplace_back(_STD vector<double>{0.2, 0.1},0);
+    train.emplace_back(_STD vector<double>{1.2, 0.1},0);
     train.emplace_back(_STD vector<double>{1.0, 1.1},1);
     train.emplace_back(_STD vector<double>{1.2, 1.3},1);
 
@@ -161,7 +161,7 @@ TEST(RandomForestJSONSerializer, SerializeTrainedRandomForest)
     _STD vector<Sample> train;
 
     train.emplace_back(_STD vector<double>{0.1, 0.2},0);
-    train.emplace_back(_STD vector<double>{0.2, 0.1},0);
+    train.emplace_back(_STD vector<double>{1.2, 0.1},0);
     train.emplace_back(_STD vector<double>{1.0, 1.1},1);
     train.emplace_back(_STD vector<double>{1.2, 1.3},1);
 

@@ -18,11 +18,10 @@ namespace masap::config
 		// api server
         size_t apiPort = 18080;
         bool multithreaded = true;
-		// mongodb
-		_STD string mongoHost = "localhost";
-		size_t mongoPort = 27017;
-		_STD string mongoDatabase = "masap";
-		_STD string mongoCollection = "data";
+        _STD string dbDriver = "ODBC Driver 17 for SQL Server";
+        _STD string dbServer = "localhost";
+        _STD string dbName = "testGlobal";
+        _STD string dbTrusted = "Yes";
 
         // Дополнительные параметры для гибкости
         _STD unordered_map<_STD string, _STD string> extraParams;
@@ -31,7 +30,7 @@ namespace masap::config
         _STD string getString(const _STD string& key, const _STD string& defaultValue = "") const;
         int getInt(const _STD string& key, int defaultValue = 0) const;
         bool getBool(const _STD string& key, bool defaultValue = false) const;
-
+        _STD string getDbConnectionString() const;
         // Методы для установки параметров
         void setString(const _STD string& key, const _STD string& value);
         void setInt(const _STD string& key, int value);

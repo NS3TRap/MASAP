@@ -22,7 +22,7 @@ namespace masap::repositories::mssql
 		bool connected;
 		Config& config;
 		Logger& log;
-
+		const _STD string connectionString;
 		SQLHENV hEnv;
 		SQLHDBC hDbc;
 	private:

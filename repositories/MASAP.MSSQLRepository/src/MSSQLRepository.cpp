@@ -84,7 +84,7 @@ namespace masap::repositories::mssql {
 		hEnv = SQL_NULL_HENV;
 
 		connected = false;
-		log.Debug("Disconnected from MSSQL database.");
+		log.Info("Disconnected from MSSQL database.");
 		return true;
 	}
 
@@ -199,7 +199,7 @@ namespace masap::repositories::mssql {
 		}
 
 		SQLFreeHandle(SQL_HANDLE_STMT, hStmt);
-		log.Info("Successfully executed query.");
+		log.Debug("Successfully executed query.");
 		return true;
 	}
 

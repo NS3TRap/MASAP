@@ -1,12 +1,7 @@
 [
   {
     "Name": "Тесты",
-    "Projects": [
-      {
-        "Path": "app\\MASAP.Console\\MASAP.Console.vcxproj",
-        "Action": "Start"
-      }
-    ]
+    "Projects": []
   },
   {
     "Name": "Консоль",

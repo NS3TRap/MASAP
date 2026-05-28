@@ -7,6 +7,15 @@ namespace masap::config
         return config;
     }
 
+    _STD string Config::getDbConnectionString() const
+    {
+        return
+            "DRIVER={" + dbDriver + "};"
+            "SERVER=" + dbServer + ";"
+            "DATABASE=" + dbName + ";"
+            "Trusted_Connection=" + dbTrusted + ";";
+    }
+
     static _STD string trim(const _STD string& s)
     {
         size_t start = s.find_first_not_of(" \t\r\n");
@@ -24,10 +33,10 @@ namespace masap::config
     _STD string Config::getString(const _STD string& key, const _STD string& defaultValue) const {
         // Сначала проверяем специальные поля
         if (key == "logPath") return logPath;
-        if (key == "mongoHost") return mongoHost;
-        if (key == "mongoDatabase") return mongoDatabase;
-        if (key == "mongoCollection") return mongoCollection;
-
+        else if (key == "dbDriver") return dbDriver;
+        else if (key == "dbServer") return dbServer;
+        else if (key == "dbName") return dbName;
+        else if (key == "dbTrusted") return dbTrusted;
         // Затем проверяем extraParams
         auto it = extraParams.find(key);
         if (it != extraParams.end()) {
@@ -42,7 +51,6 @@ namespace masap::config
         if (key == "logLevel") return logLevel;
         if (key == "logCount") return logCount;
         if (key == "apiPort") return apiPort;
-        if (key == "mongoPort") return mongoPort;
 
         // Проверяем extraParams
         auto it = extraParams.find(key);
@@ -82,21 +90,18 @@ namespace masap::config
 
     void Config::setString(const _STD string& key, const _STD string& value) {
         // Обновляем специальные поля
-        if (key == "logPath") {
+        if (key == "logPath")
             logPath = value;
-        }
-        else if (key == "mongoHost") {
-            mongoHost = value;
-        }
-        else if (key == "mongoDatabase") {
-            mongoDatabase = value;
-        }
-        else if (key == "mongoCollection") {
-            mongoCollection = value;
-        }
-        else {
+        else if (key == "dbDriver")
+            dbDriver = value;
+        else if (key == "dbServer")
+            dbServer = value;
+        else if (key == "dbName")
+            dbName = value;
+        else if (key == "dbTrusted")
+            dbTrusted = value;
+        else
             extraParams[key] = value;
-        }
     }
 
     void Config::setInt(const _STD string& key, int value) {
@@ -108,9 +113,6 @@ namespace masap::config
         }
         else if (key == "apiPort") {
             apiPort = value;
-        }
-        else if (key == "mongoPort") {
-            mongoPort = value;
         }
         else {
             extraParams[key] = _STD to_string(value);
@@ -150,30 +152,22 @@ namespace masap::config
 
             if (key == "logPath")
                 config.logPath = value;
-
             else if (key == "logLevel")
                 config.logLevel = _STD stoi(value);
-
             else if (key == "logCount")
                 config.logCount = _STD stoi(value);
-
             else if (key == "apiPort")
                 config.apiPort = _STD stoi(value);
-
             else if (key == "multithreaded")
                 config.multithreaded = (value == "true" || value == "1");
-
-			else if (key == "mongoHost")
-				config.mongoHost = value;
-
-			else if (key == "mongoPort")
-				config.mongoPort = _STD stoi(value);
-
-            else if (key == "mongoDatabase")
-                config.mongoDatabase = value;
-
-            else if (key == "mongoCollection")
-				config.mongoCollection = value;
+            else if (key == "dbDriver")
+                config.dbDriver = value;
+            else if (key == "dbServer")
+                config.dbServer = value;
+            else if (key == "dbName")
+                config.dbName = value;
+            else if (key == "dbTrusted")
+                config.dbTrusted = value;
         }
 
         return true;
@@ -191,11 +185,10 @@ namespace masap::config
         file << "apiPort=" << config.apiPort << "\n";
         file << "multithreaded=" << (config.multithreaded ? "true" : "false") << "\n";
 
-        file << "mongoHost=" << config.mongoHost << "\n";
-        file << "mongoPort=" << config.mongoPort << "\n";
-        file << "mongoDatabase=" << config.mongoDatabase << "\n";
-        file << "mongoCollection=" << config.mongoCollection << "\n";
-
+        file << "dbDriver=" << config.dbDriver << "\n";
+        file << "dbServer=" << config.dbServer << "\n";
+        file << "dbName=" << config.dbName << "\n";
+        file << "dbTrusted=" << config.dbTrusted << "\n";
         return true;
     }
 }

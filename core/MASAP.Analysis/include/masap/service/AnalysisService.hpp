@@ -44,11 +44,6 @@ namespace masap::analysis
 	class AnalysisService
 	{
 	private:
-		_STD string conn =
-			"DRIVER={ODBC Driver 17 for SQL Server};"
-			"SERVER=localhost;"
-			"DATABASE=testGlobal;"
-			"Trusted_Connection=Yes;";
 		using json = nlohmann::json;
 		Logger& log;
 		Config& config;

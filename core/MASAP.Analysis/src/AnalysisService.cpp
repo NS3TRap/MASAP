@@ -126,6 +126,7 @@ namespace masap::analysis
 			return json{ {"error","Prediction failed for user " + _STD to_string(userId)} };
 		}
 
+		log.Info("Prediction for user " + _STD to_string(userId) + " and course " + _STD to_string(courseId) + ": " + _STD to_string(prediction));
 		return json{
 			{"userId", userId},
 			{"courseId", courseId},
@@ -136,7 +137,7 @@ namespace masap::analysis
 	json AnalysisService::analyze(int userId, int courseId) {
 		log.Info("Getting recommendation for user " + _STD to_string(userId) + " and course " + _STD to_string(courseId));
 		_STD unique_ptr<IDBRepository> dbRepo = _STD make_unique<MSSQLRepository>(config);
-		dbRepo->connect(conn);
+		dbRepo->connect(config.getDbConnectionString());
 		_STD vector<Sample> data = fetchUsersData(*dbRepo, courseId, userId);
 
 		if (data.empty()) {
@@ -199,9 +200,11 @@ namespace masap::analysis
 		log.Info("Predicting for user " + _STD to_string(userId) + " and course " + _STD to_string(courseId));
 
 		_STD unique_ptr<IDBRepository> dbRepo = _STD make_unique<MSSQLRepository>(config);
-		dbRepo->connect(conn);
+		dbRepo->connect(config.getDbConnectionString());
 		_STD vector<Sample> data = fetchUsersData(*dbRepo, courseId, userId);
+
 		log.Debug("Fetched data for prediction: " + _STD to_string(data.size()) + " samples");
+
 		if (data.empty()) {
 			log.Warning("No data found for course " + _STD to_string(courseId));
 			return json{ {"error","No data found for course " + _STD to_string(courseId)} };
@@ -213,6 +216,8 @@ namespace masap::analysis
 			log.Warning("Failed to load RandomForest model for course " + _STD to_string(courseId));
 			return json{ {"error","Failed to load RandomForest model"} };
 		}
+		log.Debug("RandomForest model loaded successfully, making prediction");
+
 		return makePrediction(*loadedForest.model,data,userId,courseId);
 	}
 
@@ -223,10 +228,13 @@ namespace masap::analysis
 		if (predictJSON.find("error") != predictJSON.end())
 			return predictJSON;
 
+		log.Debug("Prediction successful, proceeding to analysis for trajectory");
+
 		json analysisResult = analyze(userId, courseId);
 		if (analysisResult.find("error") != analysisResult.end())
 			return analysisResult;
 
+		log.Debug("Analysis successful, preparing final response");
 		int prediction = predictJSON["prediction"].get<int>();
 
 		json paths;
@@ -279,7 +287,7 @@ namespace masap::analysis
 		log.Info("Checking if data updated for course " + _STD to_string(courseId));
 		LinkedTreeJSONSerializer serializer;
 		_STD unique_ptr<IDBRepository> dbRepo = _STD make_unique<MSSQLRepository>(config);
-		dbRepo->connect(conn);
+		dbRepo->connect(config.getDbConnectionString());
 		_STD vector<Sample> data = fetchUsersData(*dbRepo, courseId, -1);
 
 		if (data.empty()) {
@@ -292,7 +300,8 @@ namespace masap::analysis
 		_STD unique_ptr<MLModel<CStructureRef>> model = _STD make_unique<RandomForest>();
 		trainTestSplit(data, dataTrain, dataTest);
 		model->fit(dataTrain, dataTest);
-		
+
+		log.Info("Model trained for course " + _STD to_string(courseId));
 		const auto& treeStructures = model->getStructure();
 		size_t numTrees = treeStructures.size();
 
@@ -416,6 +425,7 @@ namespace masap::analysis
 		if (analysisResult.find("error") != analysisResult.end())
 			return analysisResult;
 
+		log.Debug("Analysis successful, preparing recommendation");
 		int bestFeature = analysisResult["bestFeature"].get<int>();
 		int votes = analysisResult["votes"].get<int>();
 
